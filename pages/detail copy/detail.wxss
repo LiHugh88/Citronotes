@@ -1,0 +1,202 @@
+/* pages/detail/detail.wxss */
+.container {
+  background-color: #FFFFFF;
+  min-height: 100vh;
+}
+
+.header {
+  background-color: #07C160;
+  color: white;
+  padding: 40rpx 30rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+.month-selector {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-selector > text:first-child {
+  font-size: 28rpx;
+}
+
+.stats {
+  display: flex;
+  gap: 40rpx;
+}
+
+.income,
+.expense {
+  font-size: 26rpx;
+}
+
+.income {
+  color: #4CD964;
+}
+
+.expense {
+  color: #FF9500;
+}
+
+.month {
+  font-size: 28rpx;
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 10rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 150rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 200rpx;
+  height: 200rpx;
+  font-size: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F0F0F0;
+  border-radius: 50%;
+  margin-bottom: 40rpx;
+  color: #999999;
+}
+
+.empty-title {
+  font-size: 36rpx;
+  color: #666666;
+  margin-bottom: 20rpx;
+  font-weight: bold;
+}
+
+.empty-desc {
+  font-size: 28rpx;
+  color: #999999;
+  margin-bottom: 60rpx;
+}
+
+.empty-btn {
+  background-color: #07C160;
+  color: white;
+  padding: 25rpx 80rpx;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 账单列表样式 */
+.bill-list {
+  padding: 20rpx;
+}
+
+.bill-day {
+  margin-bottom: 40rpx;
+  border-bottom: 1px solid #F0F0F0;
+  padding-bottom: 30rpx;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.date {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+.day {
+  font-size: 26rpx;
+  color: #666666;
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+.day-expense {
+  font-size: 26rpx;
+  color: #FF6B6B;
+}
+
+.bill-items {
+  background-color: #F8F9FA;
+  border-radius: 15rpx;
+  padding: 20rpx;
+}
+
+.bill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15rpx 0;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.bill-item:last-child {
+  border-bottom: none;
+}
+
+.item-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.item-icon {
+  width: 80rpx;
+  height: 80rpx;
+  font-size: 50rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  background-color: #F5F5F5;
+  border-radius: 20rpx;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-name {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.item-remark {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 5rpx;
+}
+
+.item-amount {
+  font-size: 28rpx;
+  color: #FF6B6B;
+  font-weight: bold;
+}
+
+.income-amount {
+  color: #4CD964 !important;
+}
+
+.item-amount:before {
+  content: "¥";
+  font-size: 24rpx;
+  margin-right: 5rpx;
+}

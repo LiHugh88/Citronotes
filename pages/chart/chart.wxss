@@ -1,0 +1,303 @@
+/* pages/chart/chart.wxss - 完整版本 */
+.container {
+  background-color: #FFFFFF;
+  min-height: 100vh;
+  padding: 30rpx;
+}
+
+/* 顶部标题区域 */
+.header {
+  margin-bottom: 40rpx;
+  padding-bottom: 30rpx;
+  border-bottom: 2rpx solid #F0F0F0;
+}
+
+.header-title {
+  font-size: 46rpx;
+  font-weight: bold;
+  color: #000000;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+/* 时间标签切换 */
+.time-tabs {
+  display: flex;
+  justify-content: space-around;
+  background-color: #F8F9FA;
+  border-radius: 50rpx;
+  padding: 10rpx;
+  margin-bottom: 30rpx;
+}
+
+.time-tab {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  color: #666666;
+  padding: 20rpx;
+  border-radius: 40rpx;
+  transition: all 0.3s;
+}
+
+.time-tab.active {
+  background-color: #07C160;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+/* 周导航 */
+.week-navigation {
+  display: flex;
+  justify-content: space-between;
+  background-color: #F8F9FA;
+  border-radius: 15rpx;
+  padding: 25rpx 20rpx;
+}
+
+.week-navigation text {
+  font-size: 26rpx;
+  color: #666666;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  transition: all 0.3s;
+}
+
+.week-navigation .active {
+  background-color: #07C160;
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 150rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 200rpx;
+  height: 200rpx;
+  font-size: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F0F0F0;
+  border-radius: 50%;
+  margin-bottom: 40rpx;
+  color: #999999;
+}
+
+.empty-title {
+  font-size: 36rpx;
+  color: #666666;
+  margin-bottom: 20rpx;
+  font-weight: bold;
+}
+
+.empty-desc {
+  font-size: 28rpx;
+  color: #999999;
+  margin-bottom: 60rpx;
+}
+
+.empty-btn {
+  background-color: #07C160;
+  color: white;
+  padding: 25rpx 80rpx;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 有数据时的样式 */
+/* 统计信息 */
+.stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 40rpx 0;
+  padding: 40rpx;
+  background-color: #F8F9FA;
+  border-radius: 20rpx;
+  box-shadow: 0 5rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+
+.total-expense,
+.average-expense {
+  text-align: center;
+  flex: 1;
+}
+
+.total-expense {
+  border-right: 2rpx solid #E0E0E0;
+  padding-right: 40rpx;
+}
+
+.average-expense {
+  padding-left: 40rpx;
+}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  color: #666666;
+  margin-bottom: 15rpx;
+}
+
+.value {
+  font-size: 46rpx;
+  font-weight: bold;
+  color: #FF6B6B;
+}
+
+/* 图表区域 */
+.chart-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 350rpx;
+  margin: 40rpx 0;
+  padding: 30rpx 0;
+  background-color: #F8F9FA;
+  border-radius: 20rpx;
+}
+
+.chart-bar {
+  flex: 1;
+  margin: 0 8rpx;
+  border-radius: 10rpx 10rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 20rpx;
+  position: relative;
+  min-height: 40rpx;
+  transition: height 0.5s ease;
+}
+
+.chart-value {
+  font-size: 24rpx;
+  font-weight: bold;
+  color: #FFFFFF;
+  margin-bottom: 10rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+}
+
+.chart-date {
+  font-size: 22rpx;
+  color: #666666;
+  position: absolute;
+  bottom: -40rpx;
+  white-space: nowrap;
+}
+
+/* 支出排行榜 */
+.ranking {
+  margin-top: 60rpx;
+  padding: 40rpx;
+  background-color: #F8F9FA;
+  border-radius: 20rpx;
+  box-shadow: 0 5rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+
+.ranking-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #000000;
+  display: block;
+  margin-bottom: 40rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #E0E0E0;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 35rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.ranking-item:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.ranking-info {
+  flex: 1;
+  min-width: 150rpx;
+}
+
+.ranking-name {
+  display: block;
+  font-size: 30rpx;
+  color: #333333;
+  margin-bottom: 8rpx;
+  font-weight: 500;
+}
+
+.ranking-percentage {
+  font-size: 26rpx;
+  color: #FF6B6B;
+  font-weight: bold;
+}
+
+.ranking-bar {
+  flex: 2;
+  height: 24rpx;
+  background-color: #E0E0E0;
+  border-radius: 12rpx;
+  margin: 0 30rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.ranking-bar-fill {
+  height: 100%;
+  background-color: #07C160;
+  border-radius: 12rpx;
+  transition: width 0.8s ease;
+}
+
+.ranking-amount {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333333;
+  min-width: 120rpx;
+  text-align: right;
+}
+
+.ranking-amount:before {
+  content: "¥";
+  font-size: 26rpx;
+  margin-right: 5rpx;
+  color: #999999;
+}
+
+/* 跳转到记账按钮 */
+.record-btn {
+  position: fixed;
+  bottom: 60rpx;
+  right: 60rpx;
+  width: 140rpx;
+  height: 140rpx;
+  background-color: #07C160;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 15rpx 40rpx rgba(7, 193, 96, 0.4);
+  z-index: 1000;
+}
+
+.record-btn text {
+  color: white;
+  font-size: 70rpx;
+  font-weight: bold;
+  line-height: 1;
+}

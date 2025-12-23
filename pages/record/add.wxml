@@ -1,0 +1,67 @@
+<!-- pages/record/add.wxml -->
+<view class="add-page">
+  <!-- 顶部导航 -->
+  <view class="header">
+    <text class="cancel" bindtap="goBack">取消</text>
+    <text class="title">记一笔</text>
+    <text class="confirm" bindtap="saveRecord">完成</text>
+  </view>
+
+  <!-- 金额输入 -->
+  <view class="amount-section">
+    <input 
+      class="amount-input" 
+      type="digit" 
+      placeholder="0.00" 
+      focus 
+      bindinput="onAmountInput"
+      value="{{amount}}"
+    />
+    <text class="amount-unit">元</text>
+  </view>
+
+  <!-- 支出/收入切换 -->
+  <view class="type-tabs">
+    <view 
+      class="type-tab {{type === 'expense' ? 'active' : ''}}" 
+      bindtap="switchType" 
+      data-type="expense"
+    >
+      支出
+    </view>
+    <view 
+      class="type-tab {{type === 'income' ? 'active' : ''}}" 
+      bindtap="switchType" 
+      data-type="income"
+    >
+      收入
+    </view>
+  </view>
+
+  <!-- 备注输入 -->
+  <view class="remark-section">
+    <input 
+      class="remark-input" 
+      placeholder="添加备注" 
+      bindinput="onRemarkInput"
+      value="{{remark}}"
+    />
+  </view>
+
+  <!-- 分类选择 -->
+  <view class="category-section">
+    <text class="section-title">选择分类</text>
+    <view class="category-grid">
+      <view 
+        class="category-item {{selectedCategory === item.id ? 'selected' : ''}}" 
+        wx:for="{{displayCategories}}" 
+        wx:key="id"
+        bindtap="selectCategory"
+        data-id="{{item.id}}"
+      >
+        <view class="category-icon">{{item.emoji}}</view>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+</view>

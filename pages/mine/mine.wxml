@@ -1,0 +1,73 @@
+<view class="container">
+  <!-- 用户信息 -->
+  <view class="user-info">
+    <text class="username">阿白</text>
+    
+    <!-- 统计信息 -->
+    <view class="user-stats">
+      <view class="stat-item">
+        <text class="stat-label">已连续打卡</text>
+        <text class="stat-value">54</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">记账总天数</text>
+        <text class="stat-value">80</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">记账总笔数</text>
+        <text class="stat-value">80</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- VIP提示 -->
+  <view class="vip-promotion">
+    <text class="vip-title">升级为VIP</text>
+    <text class="vip-desc">畅享更多高级功能</text>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="function-list">
+    <view class="func-item">
+      <text>消息</text>
+      <text>›</text>
+    </view>
+    <view class="func-item">
+      <text>我的徽章</text>
+      <text>›</text>
+    </view>
+    <view class="func-item">
+      <text>我的积分</text>
+      <text>›</text>
+    </view>
+    <view class="func-item">
+      <text>邀请好友</text>
+      <text>›</text>
+    </view>
+    <view class="func-item">
+      <text>设置</text>
+      <text>›</text>
+    </view>
+  </view>
+
+  <!-- 我的账本 -->
+  <view class="my-books">
+    <text class="section-title">我的账本</text>
+    <view class="book-item">
+      <text>家庭账单</text>
+      <text>›</text>
+    </view>
+  </view>
+
+  <!-- 其他设置 -->
+  <view class="other-settings">
+    <view class="setting-item" wx:for="{{settings}}" wx:key="index">
+      <text>{{item}}</text>
+      <text>›</text>
+    </view>
+  </view>
+  <!-- 浮动记账按钮（始终显示） -->
+  <view class="record-btn" bindtap="goToAddRecord" style="{{recordBtnStyle}}">
+    <text>+</text>
+  </view>
+</view>

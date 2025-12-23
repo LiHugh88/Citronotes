@@ -1,0 +1,316 @@
+/* pages/record/record.wxss - 扩大区域版本 */
+.container {
+  background-color: #FFFFFF;  /* 设置背景颜色为白色 */
+  min-height: 100vh;  /* 最小高度为100%视口高度（全屏高度） */
+  padding-bottom: 120rpx;  /* 底部内边距120rpx（为固定按钮留空间） */
+}
+
+/* 第一块：年份和月份（扩大区域） */
+.top-section {
+  background-color: #FFDA44;
+  padding: 25rpx 20rpx 20rpx;
+}
+
+.year-month-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.60);
+  border-radius: 20rpx;
+  padding: 40rpx 30rpx;
+}
+
+.year {
+  font-size: 46rpx;
+  padding-left: 80rpx;
+  /* font-weight: bold; */
+  color: #2F280D;
+}
+
+.month-selector {
+  background-color: rgba(255, 255, 255, 0.80);
+  margin-right: 45rpx;
+  border-radius: 30rpx;
+  padding: 20rpx 40rpx;
+}
+
+.month {
+  font-size: 42rpx;
+  color: #2F280D;
+  /* font-weight: bold; */
+}
+
+/* 第二块：收入支出统计（扩大区域） */
+.stats-section {
+  background-color: #07C160;
+  padding: 28rpx 20rpx 28rpx;
+}
+
+.stats-card {
+  display: flex;
+  justify-content: space-between;
+  background-color: white;
+  border-radius: 20rpx;
+  padding: 28rpx 45rpx;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.1);
+}
+
+.income-card,
+.expense-card {
+  flex: 1;
+  text-align: center;
+}
+
+.income-card {
+  border-right: 2rpx solid #F0F0F0;
+  padding-right: 40rpx;
+}
+
+.expense-card {
+  padding-left: 40rpx;
+}
+
+.stat-label {
+  display: block;
+  font-size: 42rpx;
+  color: #666666;
+  margin-bottom: 20rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 60rpx;
+  font-weight: bold;
+}
+
+.income {
+  color: #4CD964;
+}
+
+.expense {
+  color: #FF6B6B;
+}
+
+/* 第三块：功能入口（扩大区域） */
+.functions-section {
+  background-color: white;
+  padding: 30rpx;
+  border-bottom: 20rpx solid #F8F9FA;
+}
+
+.functions-card {
+  display: flex;
+  justify-content: space-between;
+  background-color: #F8F9FA;
+  border-radius: 20rpx;
+  padding: 40rpx 30rpx;
+}
+
+.func-item {
+  text-align: center;
+  flex: 1;
+}
+
+.func-name {
+  font-size: 30rpx;
+  color: #333333;
+  font-weight: 500;
+}
+
+/* 内容区域 */
+.content-section {
+  padding: 40rpx 30rpx;
+}
+
+/* 空状态卡片（扩大区域） */
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+  text-align: center;
+  background-color: #F8F9FA;
+  border-radius: 20rpx;
+  min-height: 500rpx;
+}
+
+.empty-icon {
+  width: 240rpx;
+  height: 240rpx;
+  font-size: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border-radius: 50%;
+  margin-bottom: 50rpx;
+  color: #07C160;
+  box-shadow: 0 10rpx 30rpx rgba(7, 193, 96, 0.1);
+}
+
+.empty-title {
+  font-size: 40rpx;
+  color: #333333;
+  margin-bottom: 30rpx;
+  font-weight: bold;
+}
+
+.empty-desc {
+  font-size: 32rpx;
+  color: #666666;
+  margin-bottom: 80rpx;
+  line-height: 1.5;
+}
+
+.empty-btn {
+  background-color: #07C160;
+  color: white;
+  padding: 30rpx 100rpx;
+  border-radius: 50rpx;
+  font-size: 36rpx;
+  font-weight: bold;
+  box-shadow: 0 10rpx 30rpx rgba(7, 193, 96, 0.3);
+}
+
+/* 账单列表样式 */
+.bill-list {
+  background-color: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.bill-day {
+  margin-bottom: 40rpx;
+  padding: 30rpx;
+  border-bottom: 2rpx solid #F0F0F0;
+}
+
+.bill-day:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.date {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+.day {
+  font-size: 28rpx;
+  color: #666666;
+  flex: 1;
+  margin-left: 30rpx;
+}
+
+.day-expense {
+  font-size: 28rpx;
+  color: #FF6B6B;
+  font-weight: bold;
+}
+
+.bill-items {
+  background-color: #F8F9FA;
+  border-radius: 15rpx;
+  padding: 30rpx;
+}
+
+.bill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25rpx 0;
+  border-bottom: 1rpx solid #E8E8E8;
+}
+
+.bill-item:last-child {
+  border-bottom: none;
+}
+
+.item-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.item-icon {
+  width: 100rpx;
+  height: 100rpx;
+  font-size: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 30rpx;
+  background-color: white;
+  border-radius: 25rpx;
+  box-shadow: 0 5rpx 15rpx rgba(0, 0, 0, 0.05);
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-name {
+  font-size: 32rpx;
+  color: #333333;
+  font-weight: 500;
+  margin-bottom: 10rpx;
+}
+
+.item-remark {
+  font-size: 26rpx;
+  color: #999999;
+}
+
+.item-amount {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.item-amount.income-amount {
+  color: #4CD964;
+}
+
+.item-amount:not(.income-amount) {
+  color: #FF6B6B;
+}
+
+.item-amount:before {
+  content: "¥";
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+/* 记账按钮 */
+.record-btn {
+  position: fixed;
+  bottom: 60rpx;
+  right: 60rpx;
+  width: 140rpx;
+  height: 140rpx;
+  background-color: #FFDA44;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 15rpx 40rpx rgba(7, 193, 96, 0.4);
+  z-index: 1000;
+}
+
+.record-btn text {
+  color: white;
+  font-size: 70rpx;
+  font-weight: bold;
+  line-height: 1;
+}
