@@ -1,0 +1,25 @@
+<view class="custom-tab-bar">
+  <view 
+    wx:for="{{list}}" 
+    wx:key="index"
+    class="tab-bar-item {{item.center ? 'center-item' : ''}} {{selected === index ? 'active' : ''}}"
+    bindtap="switchTab"
+    data-index="{{index}}"
+    data-path="{{item.pagePath}}"
+  >
+    <!-- 中间圆形按钮 -->
+    <view wx:if="{{item.center}}" class="center-btn">
+      <view class="circle-bg">
+        <image class="center-icon" src="{{selected === 2 ? item.selectedIconPath : item.iconPath}}" mode="aspectFit" />
+      </view>
+      <!-- 单独的文字元素 -->
+      <text class="center-text">{{item.text}}</text>
+    </view>
+    
+    <!-- 普通按钮 -->
+    <block wx:else>
+      <image class="tab-icon" src="{{selected === index ? item.selectedIconPath : item.iconPath}}" mode="aspectFit" />
+      <text class="tab-text">{{item.text}}</text>
+    </block>
+  </view>
+</view>

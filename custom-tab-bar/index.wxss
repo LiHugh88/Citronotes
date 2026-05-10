@@ -1,0 +1,108 @@
+.custom-tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100rpx;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    border-top: 1rpx solid #F0F0F0;
+    box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.04);
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 100;
+  }
+  
+  .tab-bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    position: relative;
+    padding: 10rpx 0;
+  }
+  
+  .center-item {
+    flex: 0 0 auto;
+    width: 120rpx;
+    margin-top: -62rpx;  /* 调整上移距离 */
+    height: 140rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .center-btn {
+    width: 100rpx;
+    height: 100rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -35rpx; /* 减少上移距离，让文字有空间 */
+  }
+  
+  .circle-bg {
+    width: 100rpx;
+    height: 100rpx;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4rpx 20rpx rgba(255, 107, 107, 0.3);
+  }
+  
+  /* 专门针对中间按钮的文字样式 */
+  .center-item .center-text {
+    display: block;
+    position: absolute;
+    bottom: 8rpx;  /* 调整位置，不要被遮挡 */
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 22rpx;
+    color: #999999;
+    white-space: nowrap;
+    z-index: 1;  /* 确保文字在最上层 */
+  }
+  
+  .center-item.active .center-text {
+    color: #FF6B6B;
+  }
+  
+  /* 普通按钮的文字样式 */
+  .tab-bar-item:not(.center-item) .tab-text {
+    font-size: 22rpx;
+    line-height: 1;
+    color: #999999;
+    margin-top: 4rpx;
+  }
+  
+  .active:not(.center-item) .tab-text {
+    color: #FF6B6B;
+  }
+  
+  .center-icon {
+    width: 48rpx;
+    height: 48rpx;
+    filter: brightness(0) invert(1);
+  }
+  
+  .tab-icon {
+    width: 48rpx;
+    height: 48rpx;
+    margin-bottom: 6rpx;
+  }
+  
+  /* 删除这个重复的定义 */
+  /* .tab-text {
+    font-size: 22rpx;
+    line-height: 1;
+    color: #999999;
+  }
+  
+  .active .tab-text {
+    color: #FF6B6B;
+  } */

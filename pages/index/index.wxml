@@ -1,15 +1,34 @@
+
 <!-- pages/index/index.wxml -->
 <view class="container">
   <!-- 顶部标题 -->
   <view class="header">
-    <text class="title">明细</text>
+    <view class="header-top">
+      <text class="title">明细</text>
+      <view class="go-add-btn" bindtap="goToAddRecord">去记账</view>
+    </view>
     <view class="month-selector">
-      <text>{{currentYear}}年</text>
-      <view class="stats">
-        <text class="income">收入 {{totalIncome}}</text>
-        <text class="expense">支出 {{totalExpense}}</text>
+      <view class="year-controls">
+        <text class="arrow" bindtap="prevYear">‹</text>
+        <text>{{ currentYear }}年</text>
+        <text class="arrow" bindtap="nextYear">›</text>
       </view>
-      <text class="month">{{currentMonth}} ▼</text>
+      <view class="stats">
+        <text class="income">收入 {{ totalIncome }}</text>
+        <text class="expense">支出 {{ totalExpense }}</text>
+      </view>
+      <view class="month-controls">
+        <text class="arrow" bindtap="prevMonth">‹</text>
+        <picker
+          mode="date"
+          fields="month"
+          value="{{ pickerValue }}"
+          bindchange="onMonthDateChange"
+        >
+          <view class="month">{{ currentMonth }} ▼</view>
+        </picker>
+        <text class="arrow" bindtap="nextMonth">›</text>
+      </view>
     </view>
   </view>
 
@@ -40,15 +59,18 @@
               <text class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</text>
             </view>
           </view>
-          <text class="item-amount {{item.type === 'income' ? 'income-amount' : ''}}">
-            {{item.type === 'income' ? '+' : '-'}}{{Math.abs(item.amount)}}
+          <text class="item-amount {{ item.itemClass }}">
+            {{ item.sign }}{{ item.amountAbs }}
           </text>
         </view>
       </view>
     </view>
   </view>
   <!-- 浮动记账按钮（始终显示） -->
-  <view class="record-btn" bindtap="goToAddRecord" style="{{recordBtnStyle}}">
+  <view class="record-btn" bindtap="goToAddRecord">
     <text>+</text>
   </view>
 </view>
+
+<!-- 自定义tabBar -->
+<!-- <custom-tab-bar /> -->

@@ -1,4 +1,4 @@
-<!-- pages/record/add.wxml -->
+<!-- pages/add/add.wxml -->
 <view class="add-page">
   <!-- 顶部导航 -->
   <view class="header">

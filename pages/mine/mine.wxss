@@ -1,1 +1,331 @@
 /* pages/mine/mine.wxss */
+.mine-page {
+    min-height: 100vh;
+    background-color: #f5f5f5;
+    padding-bottom: 120rpx;
+  }
+  
+  /* 用户信息区域 */
+  .user-section {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+    padding: 60rpx 40rpx;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    border-radius: 0 0 40rpx 40rpx;
+  }
+  
+  .user-avatar {
+    width: 120rpx;
+    height: 120rpx;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 30rpx;
+    border: 4rpx solid rgba(255, 255, 255, 0.3);
+  }
+  
+  .avatar-placeholder {
+    font-size: 24rpx;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  
+  .avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  
+  .user-info {
+    flex: 1;
+  }
+  
+  .user-name {
+    font-size: 36rpx;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10rpx;
+  }
+  
+  .user-welcome {
+    font-size: 24rpx;
+    opacity: 0.9;
+  }
+  
+  .user-actions {
+    margin-left: 20rpx;
+  }
+  
+  .logout-btn {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 12rpx 24rpx;
+    border-radius: 30rpx;
+    font-size: 24rpx;
+  }
+  
+  /* 统计数据卡片 */
+  .stats-card {
+    background: #FFFFFF;
+    margin: 30rpx;
+    border-radius: 24rpx;
+    padding: 40rpx;
+    box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.05);
+  }
+  
+  .stats-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40rpx;
+  }
+  
+  .stats-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #333333;
+  }
+  
+  .stats-date {
+    font-size: 26rpx;
+    color: #999999;
+    background: #F5F5F5;
+    padding: 8rpx 20rpx;
+    border-radius: 20rpx;
+  }
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30rpx;
+    margin-bottom: 40rpx;
+  }
+  
+  .stat-item {
+    text-align: center;
+  }
+  
+  .stat-label {
+    display: block;
+    font-size: 24rpx;
+    color: #999999;
+    margin-bottom: 12rpx;
+  }
+  
+  .stat-value {
+    display: block;
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #333333;
+  }
+  
+  .stat-value.expense {
+    color: #FF6B6B;
+  }
+  
+  .stat-value.income {
+    color: #07C160;
+  }
+  
+  .balance-section {
+    text-align: center;
+    padding: 30rpx 0;
+    border-top: 2rpx solid #F0F0F0;
+    border-bottom: 2rpx solid #F0F0F0;
+    margin-bottom: 40rpx;
+  }
+  
+  .balance-label {
+    font-size: 26rpx;
+    color: #999999;
+    margin-bottom: 10rpx;
+    display: block;
+  }
+  
+  .balance-amount {
+    font-size: 56rpx;
+    font-weight: 700;
+  }
+  
+  .balance-amount.positive {
+    color: #07C160;
+  }
+  
+  .balance-amount.negative {
+    color: #FF6B6B;
+  }
+  
+  .stats-actions {
+    display: flex;
+    justify-content: space-around;
+  }
+  
+  .action-btn {
+    flex-direction: column;
+    align-items: center;
+    padding: 20rpx;
+    border-radius: 20rpx;
+    background: #F8F8F8;
+    width: 40%;
+    transition: all 0.3s;
+  }
+  
+  .action-btn:active {
+    background: #F0F0F0;
+    transform: scale(0.98);
+  }
+  
+  .action-icon {
+    font-size: 40rpx;
+    margin-bottom: 10rpx;
+  }
+  
+  .action-text {
+    font-size: 24rpx;
+    color: #666666;
+  }
+  
+  /* 功能网格 */
+  .functions-section {
+    background: #FFFFFF;
+    margin: 30rpx;
+    border-radius: 24rpx;
+    padding: 40rpx;
+    box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.05);
+  }
+  
+  .section-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #333333;
+    margin-bottom: 30rpx;
+    display: block;
+  }
+  
+  .functions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40rpx;
+  }
+  
+  .function-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .function-icon {
+    width: 100rpx;
+    height: 100rpx;
+    border-radius: 25rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20rpx;
+    font-size: 48rpx;
+  }
+  
+  .function-name {
+    font-size: 24rpx;
+    color: #666666;
+    text-align: center;
+  }
+  
+  /* 设置选项 */
+  .settings-section {
+    background: #FFFFFF;
+    margin: 30rpx;
+    border-radius: 24rpx;
+    padding: 40rpx;
+    box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.05);
+  }
+  
+  .settings-list {
+    margin-top: 20rpx;
+  }
+  
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30rpx 0;
+    border-bottom: 2rpx solid #F0F0F0;
+  }
+  
+  .setting-item:last-child {
+    border-bottom: none;
+  }
+  
+  .setting-left {
+    display: flex;
+    align-items: center;
+  }
+  
+  .setting-icon {
+    font-size: 36rpx;
+    margin-right: 20rpx;
+    width: 60rpx;
+    text-align: center;
+  }
+  
+  .setting-name {
+    font-size: 28rpx;
+    color: #333333;
+  }
+  
+  /* 危险操作 */
+  .danger-section {
+    background: #FFFFFF;
+    margin: 30rpx;
+    border-radius: 24rpx;
+    padding: 40rpx;
+    box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.05);
+    text-align: center;
+  }
+  
+  .danger-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 20rpx 40rpx;
+    background: #FFF5F5;
+    border: 2rpx solid #FF6B6B;
+    border-radius: 30rpx;
+    margin-bottom: 20rpx;
+  }
+  
+  .danger-icon {
+    font-size: 36rpx;
+    margin-right: 15rpx;
+    color: #FF6B6B;
+  }
+  
+  .danger-text {
+    font-size: 28rpx;
+    color: #FF6B6B;
+    font-weight: 500;
+  }
+  
+  .danger-tip {
+    font-size: 22rpx;
+    color: #999999;
+    display: block;
+  }
+  
+  /* 版本信息 */
+  .version-info {
+    text-align: center;
+    padding: 40rpx 0;
+  }
+  
+  .version-text {
+    font-size: 26rpx;
+    color: #999999;
+    display: block;
+    margin-bottom: 10rpx;
+  }
+  
+  .copyright {
+    font-size: 22rpx;
+    color: #CCCCCC;
+  }

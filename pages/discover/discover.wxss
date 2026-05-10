@@ -15,29 +15,49 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: rgba(255, 255, 255, 0.60);
+  background-color: rgba(255, 255, 255, 0.6);
   border-radius: 20rpx;
   padding: 40rpx 30rpx;
 }
 
+.year-controls {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+}
+
 .year {
   font-size: 46rpx;
-  padding-left: 80rpx;
-  /* font-weight: bold; */
-  color: #2F280D;
+  color: #2f280d;
 }
 
 .month-selector {
-  background-color: rgba(255, 255, 255, 0.80);
-  margin-right: 45rpx;
+  display: flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.8);
   border-radius: 30rpx;
-  padding: 20rpx 40rpx;
+  padding: 10rpx 20rpx;
+}
+
+.month-arrows {
+  display: flex;
+  margin-left: 10rpx;
+}
+
+.arrow {
+  font-size: 40rpx;
+  padding: 0 15rpx;
+  color: #2f280d;
+  opacity: 0.7;
+}
+
+.arrow:active {
+  opacity: 1;
 }
 
 .month {
   font-size: 42rpx;
-  color: #2F280D;
-  /* font-weight: bold; */
+  color: #2f280d;
 }
 
 /* 第二块：收入支出统计（扩大区域） */

@@ -2,18 +2,56 @@
 <view class="container">
   <!-- 顶部标题 -->
   <view class="header">
-    <text class="header-title">支出 ▼</text>
-    <view class="time-tabs">
-      <text class="time-tab active">周</text>
-      <text class="time-tab">月</text>
-      <text class="time-tab">年</text>
+    <view class="type-tabs">
+      <view
+        class="type-tab {{ currentType === 'expense' ? 'active' : '' }}"
+        bindtap="switchType"
+        data-type="expense"
+        >支出</view
+      >
+      <view
+        class="type-tab {{ currentType === 'income' ? 'active' : '' }}"
+        bindtap="switchType"
+        data-type="income"
+        >收入</view
+      >
     </view>
-    <view class="week-navigation">
-      <text>46周</text>
-      <text>47周</text>
-      <text>48周</text>
-      <text>上周</text>
-      <text class="active">本周</text>
+
+    <view class="time-tabs">
+      <view
+        class="time-tab {{ currentPeriod === 'week' ? 'active' : '' }}"
+        bindtap="switchPeriod"
+        data-period="week"
+        >周</view
+      >
+      <view
+        class="time-tab {{ currentPeriod === 'month' ? 'active' : '' }}"
+        bindtap="switchPeriod"
+        data-period="month"
+        >月</view
+      >
+      <view
+        class="time-tab {{ currentPeriod === 'year' ? 'active' : '' }}"
+        bindtap="switchPeriod"
+        data-period="year"
+        >年</view
+      >
+    </view>
+
+    <view class="period-navigation">
+      <text class="arrow" bindtap="prevPeriod">‹</text>
+      <text class="period-label">{{ periodLabel }}</text>
+      <text class="arrow" bindtap="nextPeriod">›</text>
+    </view>
+
+    <view class="quick-options" wx:if="{{ currentPeriod === 'week' }}">
+      <view
+        class="quick-btn {{ isThisWeek ? 'active' : '' }}"
+        bindtap="selectWeek"
+        data-type="this"
+        >本周</view
+      >
+      <view class="quick-btn" bindtap="selectWeek" data-type="last">上周</view>
     </view>
   </view>
 
@@ -32,32 +70,32 @@
     <!-- 统计信息 -->
     <view class="stats">
       <view class="total-expense">
-        <text class="label">总支出：</text>
-        <text class="value">{{totalExpense}}</text>
+        <text class="label">{{ totalLabel }}：</text>
+        <text class="value">{{ totalExpense }}</text>
       </view>
       <view class="average-expense">
         <text class="label">平均值：</text>
-        <text class="value">{{averageExpense}}</text>
+        <text class="value">{{ averageExpense }}</text>
       </view>
     </view>
 
     <!-- 图表区域 -->
     <view class="chart-container">
-      <view 
-        class="chart-bar" 
-        style="{{'height: ' + item.height + '%; background-color: ' + item.color + ';'}}"
-        wx:for="{{chartData}}" 
+      <view
+        class="chart-bar"
+        style="{{ 'height: ' + item.height + '%; background-color: ' + item.color + ';' }}"
+        wx:for="{{ chartData }}"
         wx:key="index"
       >
-        <text class="chart-value">{{item.value}}</text>
-        <text class="chart-date">{{item.date}}</text>
+        <text class="chart-value">{{ item.value }}</text>
+        <text class="chart-date">{{ item.date }}</text>
       </view>
     </view>
 
-    <!-- 支出排行榜 -->
-    <view class="ranking" wx:if="{{ranking.length > 0}}">
-      <text class="ranking-title">支出排行榜</text>
-      <view class="ranking-item" wx:for="{{ranking}}" wx:key="category">
+    <!-- 排行榜 -->
+    <view class="ranking" wx:if="{{ ranking.length > 0 }}">
+      <text class="ranking-title">{{ typeLabel }}排行榜</text>
+      <view class="ranking-item" wx:for="{{ ranking }}" wx:key="category">
         <view class="ranking-info">
           <text class="ranking-name">{{item.category}}</text>
           <text class="ranking-percentage">{{item.percentage}}%</text>
@@ -71,7 +109,10 @@
   </view>
 
   <!-- 浮动记账按钮（始终显示） -->
-  <view class="record-btn" bindtap="goToAddRecord" style="{{recordBtnStyle}}">
+  <!-- <view class="record-btn" bindtap="goToAddRecord">
     <text>+</text>
-  </view>
+  </view> -->
 </view>
+
+<!-- 自定义tabBar -->
+<!-- <custom-tab-bar /> -->

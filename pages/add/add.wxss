@@ -1,11 +1,14 @@
-/* pages/record/add.wxss */
+/* pages/add/add.wxss */
 .add-page {
   background-color: #FFFFFF;
+  padding-bottom: 150rpx; /* 给底部留出空间，避免被tabBar遮挡 */
   min-height: 100vh;
+  box-sizing: border-box;
 }
 
 /* 顶部导航 */
 .header {
+  background-color: #FFDA44;
   display: flex;
   justify-content: space-between;
   align-items: center;

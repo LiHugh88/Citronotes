@@ -9,22 +9,34 @@
 .header {
   margin-bottom: 40rpx;
   padding-bottom: 30rpx;
-  border-bottom: 2rpx solid #F0F0F0;
+  border-bottom: 2rpx solid #f0f0f0;
 }
 
-.header-title {
-  font-size: 46rpx;
-  font-weight: bold;
-  color: #000000;
-  display: block;
+.type-tabs {
+  display: flex;
+  justify-content: center;
   margin-bottom: 30rpx;
+  gap: 20rpx;
+}
+
+.type-tab {
+  padding: 10rpx 40rpx;
+  font-size: 32rpx;
+  color: #666666;
+  border-bottom: 4rpx solid transparent;
+}
+
+.type-tab.active {
+  color: #07c160;
+  border-bottom-color: #07c160;
+  font-weight: bold;
 }
 
 /* 时间标签切换 */
 .time-tabs {
   display: flex;
   justify-content: space-around;
-  background-color: #F8F9FA;
+  background-color: #f8f9fa;
   border-radius: 50rpx;
   padding: 10rpx;
   margin-bottom: 30rpx;
@@ -35,38 +47,56 @@
   text-align: center;
   font-size: 28rpx;
   color: #666666;
-  padding: 20rpx;
+  padding: 15rpx;
   border-radius: 40rpx;
   transition: all 0.3s;
 }
 
 .time-tab.active {
-  background-color: #07C160;
-  color: #FFFFFF;
+  background-color: #07c160;
+  color: #ffffff;
   font-weight: bold;
 }
 
-/* 周导航 */
-.week-navigation {
+/* 周期导航 */
+.period-navigation {
   display: flex;
-  justify-content: space-between;
-  background-color: #F8F9FA;
-  border-radius: 15rpx;
-  padding: 25rpx 20rpx;
+  justify-content: center;
+  align-items: center;
+  gap: 30rpx;
+  margin-bottom: 20rpx;
 }
 
-.week-navigation text {
-  font-size: 26rpx;
-  color: #666666;
-  padding: 8rpx 16rpx;
+.period-label {
+  font-size: 34rpx;
+  font-weight: 500;
+  color: #333333;
+}
+
+.arrow {
+  font-size: 46rpx;
+  color: #999999;
+  padding: 0 20rpx;
+}
+
+.quick-options {
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+  margin-top: 10rpx;
+}
+
+.quick-btn {
+  font-size: 24rpx;
+  color: #07c160;
+  background-color: rgba(7, 193, 96, 0.1);
+  padding: 6rpx 20rpx;
   border-radius: 20rpx;
-  transition: all 0.3s;
 }
 
-.week-navigation .active {
-  background-color: #07C160;
-  color: #FFFFFF;
-  font-weight: bold;
+.quick-btn.active {
+  background-color: #07c160;
+  color: #ffffff;
 }
 
 /* 空状态样式 */

@@ -1,66 +1,99 @@
+<!-- pages/record/record.wxml -->
 <view class="container">
-	<text class="title">发现</text>
+  <!-- 第一块：年份和月份（扩大区域） -->
+  <view class="top-section">
+    <view class="year-month-card">
+      <view class="year-controls">
+        <text class="arrow" bindtap="prevYear">‹</text>
+        <text class="year">{{ currentYear }}年</text>
+        <text class="arrow" bindtap="nextYear">›</text>
+      </view>
+      <view class="month-selector">
+        <picker
+          mode="date"
+          fields="month"
+          value="{{ pickerValue }}"
+          bindchange="onMonthDateChange"
+        >
+          <view class="month-picker-trigger">
+            <text class="month">{{ currentMonth }} ▼</text>
+          </view>
+        </picker>
+        <view class="month-arrows">
+          <text class="arrow" bindtap="prevMonth">‹</text>
+          <text class="arrow" bindtap="nextMonth">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
 
-	<!-- 账单概览 -->
-	<view class="bill-overview">
-		<view class="month-stats">
-			<text class="month">12月</text>
-			<view class="stats">
-				<text class="stat">收入 0.00</text>
-				<text class="stat">支出 441.39</text>
-				<text class="stat negative">结余 -441.39</text>
-			</view>
-		</view>
+  <!-- 第二块：收入支出统计（扩大区域） -->
+  <view class="stats-section">
+    <view class="stats-card">
+      <view class="income-card">
+        <text class="stat-label">收入</text>
+        <text class="stat-value income">{{totalIncome}}</text>
+      </view>
+      <view class="expense-card">
+        <text class="stat-label">支出</text>
+        <text class="stat-value expense">{{totalExpense}}</text>
+      </view>
+    </view>
+  </view>
 
-		<!-- 预算 -->
-		<view class="budget">
-			<view class="budget-header">
-				<text class="budget-title">12月总预算</text>
-				<text class="budget-remaining">剩余 26%</text>
-			</view>
-			<view class="progress-bar">
-				<view class="progress-fill" style="width: 74%;"></view>
-			</view>
-			<view class="budget-details">
-				<text>剩余预算：158.61</text>
-				<text>本月预算：600.00</text>
-				<text>本月支出：441.39</text>
-			</view>
-		</view>
-	</view>
+  <!-- 第三块：功能入口（横向排版，扩大区域） -->
+  <view class="functions-section">
+    <view class="functions-card">
+      <view class="func-item" wx:for="{{functions}}" wx:key="index" bindtap="onFunctionTap" data-index="{{index}}">
+        <text class="func-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
 
-	<!-- 资产管家 -->
-	<view class="assets-manager">
-		<text class="section-title">资产管家</text>
-		<view class="assets-stats">
-			<view class="asset-stat">
-				<text class="label">净资产</text>
-				<text class="value">0.00</text>
-			</view>
-			<view class="asset-stat">
-				<text class="label">资产</text>
-				<text class="value">0.00</text>
-			</view>
-			<view class="asset-stat">
-				<text class="label">负债</text>
-				<text class="value">0.00</text>
-			</view>
-		</view>
-	</view>
+  <!-- 空状态提示（扩大区域） -->
+  <view class="content-section" wx:if="{{bills.length === 0}}">
+    <view class="empty-card">
+      <view class="empty-icon">📝</view>
+      <text class="empty-title">暂无记账记录</text>
+      <text class="empty-desc">记一笔，开启你的记账之旅吧～</text>
+      <view class="empty-btn" bindtap="goToAddRecord">
+        <text>记一笔</text>
+      </view>
+    </view>
+  </view>
 
-	<!-- 常用功能 -->
-	<view class="common-functions">
-		<text class="section-title">常用功能</text>
-		<view class="function-grid">
-			<view class="func-item" wx:for="{{commonFunctions}}" wx:key="index">
-				<text class="func-icon">{{item.icon}}</text>
-				<text class="func-name">{{item.name}}</text>
-			</view>
-		</view>
-	</view>
+  <!-- 有数据时显示账单列表 -->
+  <view class="content-section" wx:else>
+    <view class="bill-list">
+      <view class="bill-day" wx:for="{{bills}}" wx:key="date">
+        <view class="day-header">
+          <text class="date">{{item.date}}</text>
+          <text class="day">{{item.day}}</text>
+          <text class="day-expense">支出：{{item.total}}</text>
+        </view>
+        <view class="bill-items">
+          <view class="bill-item" wx:for="{{item.items}}" wx:key="index">
+            <view class="item-left">
+              <view class="item-icon">{{item.category && item.category.emoji ? item.category.emoji : '📝'}}</view>
+              <view class="item-info">
+                <text class="item-name">{{item.category && item.category.name ? item.category.name : '未分类'}}</text>
+                <text class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</text>
+              </view>
+            </view>
+            <text class="item-amount {{ item.itemClass }}">
+              {{ item.sign }}{{ item.amountAbs }}
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
 
-	<!-- 浮动记账按钮（始终显示） -->
-	<view class="record-btn" bindtap="goToAddRecord" style="{{recordBtnStyle}}">
-		<text>+</text>
-	</view>
+  <!-- 记账按钮 -->
+  <!-- <view class="record-btn" bindtap="goToAddRecord">
+    <text>+</text>
+  </view> -->
 </view>
+
+<!-- 自定义tabBar -->
+<!-- <custom-tab-bar /> -->
