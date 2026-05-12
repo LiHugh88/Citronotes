@@ -11,6 +11,10 @@ Page({
     sessionLabel: "有效",
     balanceClass: "positive",
     balancePrefix: "+",
+    showLoginPopup: false,
+    tempAvatarUrl: "",
+    tempNickName: "",
+    defaultAvatar: "https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0",
 
     // 统计数据
     stats: {
@@ -276,94 +280,97 @@ Page({
     });
   },
 
-  // 获取用户信息并触发微信登录
-  getUserProfile: function (e) {
-    if (this.data.isLoggingIn) return;
-    this.setData({ isLoggingIn: true });
-    wx.getUserProfile({
-      desc: "用于完善会员资料",
-      success: (res) => {
-        const userInfo = res.userInfo;
-        console.log("获取用户信息成功:", userInfo);
+  // 显示登录弹窗
+  showLoginModal: function () {
+    this.setData({ showLoginPopup: true });
+  },
 
-        // 保存到全局数据
-        const app = getApp();
-        app.globalData.userInfo = userInfo;
+  // 隐藏登录弹窗
+  hideLoginModal: function () {
+    this.setData({ showLoginPopup: false });
+  },
 
-        // 更新页面数据
-        this.setData({
-          userInfo: userInfo,
-          hasUserInfo: true,
-        });
+  // 处理微信头像选择
+  onChooseAvatar: function (e) {
+    const { avatarUrl } = e.detail;
+    this.setData({ tempAvatarUrl: avatarUrl });
+  },
 
-        // 保存到本地
-        try {
-          wx.setStorageSync("userInfo", userInfo);
-        } catch (e) {
-          console.log("保存用户信息失败:", e);
-        }
-        // 紧接着调用 wx.login 获取临时登录凭证
-        wx.login({
-          timeout: 5000,
-          success: (loginRes) => {
-            if (loginRes.code) {
-              this.setData({
-                authCode: loginRes.code,
-                loginTime: Date.now(),
-                sessionValid: true,
-                sessionLabel: "有效",
-              });
-              try {
-                wx.setStorageSync("authInfo", {
-                  authCode: loginRes.code,
-                  loginTime: Date.now(),
-                });
-              } catch (e) {
-                console.log("保存登录信息失败:", e);
-              }
-              wx.showToast({
-                title: "登录成功",
-                icon: "success",
-              });
-            } else {
-              wx.showToast({
-                title: "登录失败，请重试",
-                icon: "none",
-              });
-            }
-          },
-          fail: () => {
-            wx.showToast({
-              title: "登录失败，请检查网络",
-              icon: "none",
-            });
-          },
-          complete: () => {
-            this.setData({ isLoggingIn: false });
-          },
-        });
-      },
-      fail: (err) => {
-        console.log("获取用户信息失败:", err);
-        wx.showToast({
-          title: "授权失败",
-          icon: "none",
-        });
-        this.setData({ isLoggingIn: false });
-      },
+  // 昵称输入
+  onNicknameInput: function (e) {
+    // 移除这个方法，减少干扰
+  },
+
+  // 昵称失去焦点（针对微信昵称快捷填充）
+  onNicknameBlur: function (e) {
+    const value = e.detail.value;
+    console.log("昵称失去焦点:", value);
+    // 不再使用 setData 同步，避免反向干扰输入框显示
+  },
+
+  // 保存用户信息并登录
+  saveUserInfo: function (e) {
+    console.log("表单提交内容:", e.detail.value);
+    // 强制从表单 detail 中提取值
+    const finalNickname = e.detail.value.nickname;
+    const { tempAvatarUrl } = this.data;
+
+    if (!tempAvatarUrl) {
+      wx.showToast({ title: "请设置头像", icon: "none" });
+      return;
+    }
+
+    if (!finalNickname) {
+      wx.showToast({ title: "请输入或选择昵称", icon: "none" });
+      return;
+    }
+
+    const userInfo = {
+      avatarUrl: tempAvatarUrl,
+      nickName: finalNickname,
+    };
+
+    // 保存到全局和本地
+    const app = getApp();
+    app.globalData.userInfo = userInfo;
+    wx.setStorageSync("userInfo", userInfo);
+
+    // 登录后重新加载本地记账数据到全局
+    if (app.loadLocalData) {
+      app.loadLocalData();
+    }
+
+    this.setData({
+      userInfo: userInfo,
+      hasUserInfo: true,
+      showLoginPopup: false,
     });
+
+    // 刷新当前页面的统计数据
+    this.loadStats();
+
+    // 触发微信登录 code 获取
+    this.refreshLoginCode();
+
+    // 触发数据更新事件，通知其他页面显示数据
+    if (app.emitEvent) {
+      app.emitEvent("recordAdded", null);
+    }
+
+    wx.showToast({ title: "登录成功", icon: "success" });
   },
 
   // 退出登录
   logout: function () {
     wx.showModal({
       title: "确认退出",
-      content: "确定要退出登录吗？",
+      content: "确定要退出登录吗？退出后将隐藏记账记录，重新登录后可查看。",
       success: (res) => {
         if (res.confirm) {
-          // 清除用户信息
+          // 清除用户信息，但不物理删除本地记账记录
           const app = getApp();
           app.globalData.userInfo = null;
+          app.globalData.records = []; // 内存中清空，防止退出后其他页面还能看到
 
           this.setData({
             userInfo: null,
@@ -377,8 +384,17 @@ Page({
           try {
             wx.removeStorageSync("userInfo");
             wx.removeStorageSync("authInfo");
+            // 注意：这里不再执行 wx.removeStorageSync("records")，保留用户数据
           } catch (e) {
-            console.log("清除用户信息失败:", e);
+            console.log("清除信息失败:", e);
+          }
+
+          // 刷新当前页面的统计数据（会显示为0）
+          this.loadStats();
+
+          // 触发数据更新事件，通知其他页面隐藏数据
+          if (app.emitEvent) {
+            app.emitEvent("recordAdded", null);
           }
 
           wx.showToast({

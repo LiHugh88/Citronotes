@@ -2,39 +2,80 @@
 <view class="mine-page">
   <!-- 用户信息区域 -->
   <view class="user-section">
-    <view
-      class="user-avatar"
-      bindtap="getUserProfile"
-      wx:if="{{ !hasUserInfo && canIUseGetUserProfile }}"
-    >
-      <text class="avatar-placeholder">微信登录</text>
-    </view>
+    <!-- 未登录状态：展示登录按钮 -->
+    <block wx:if="{{ !hasUserInfo }}">
+      <view class="user-avatar" bindtap="showLoginModal">
+        <text class="avatar-placeholder">微信登录</text>
+      </view>
+      <view class="user-info" bindtap="showLoginModal">
+        <text class="user-name">未登录用户</text>
+        <text class="user-welcome">点击授权头像昵称</text>
+      </view>
+    </block>
 
-    <view class="user-avatar" wx:if="{{ hasUserInfo }}">
-      <image
-        class="avatar-img"
-        src="{{ userInfo.avatarUrl }}"
-        mode="aspectFill"
-      ></image>
-    </view>
-
-    <view class="user-info">
-      <text class="user-name" wx:if="{{ hasUserInfo }}">{{
-        userInfo.nickName
-      }}</text>
-      <text class="user-name" wx:else>未登录用户</text>
-      <text class="user-welcome">欢迎使用记账本</text>
-      <text class="user-welcome" wx:if="{{ hasUserInfo }}"
-        >登录状态：{{ sessionLabel }}</text
-      >
-    </view>
-
-    <view class="user-actions">
-      <text class="logout-btn" bindtap="logout" wx:if="{{ hasUserInfo }}"
-        >退出</text
-      >
-    </view>
+    <!-- 已登录状态：展示头像昵称 -->
+    <block wx:else>
+      <view class="user-avatar">
+        <image
+          class="avatar-img"
+          src="{{ userInfo.avatarUrl }}"
+          mode="aspectFill"
+        ></image>
+      </view>
+      <view class="user-info">
+        <text class="user-name">{{ userInfo.nickName }}</text>
+        <text class="user-welcome">欢迎使用记账本</text>
+        <text class="user-welcome">登录状态：{{ sessionLabel }}</text>
+      </view>
+      <view class="user-actions">
+        <text class="logout-btn" bindtap="logout">退出</text>
+      </view>
+    </block>
   </view>
+
+  <!-- 用户信息填写弹窗（微信新规方案） -->
+  <root-portal wx:if="{{ showLoginPopup }}">
+    <view class="login-popup-mask" bindtap="hideLoginModal"></view>
+    <view class="login-popup-content">
+      <view class="popup-header">完善个人信息</view>
+      <view class="popup-tip">点击下方图标设置头像，并输入昵称</view>
+
+      <!-- 头像选择按钮 -->
+      <button
+        class="avatar-wrapper"
+        open-type="chooseAvatar"
+        bindchooseavatar="onChooseAvatar"
+      >
+        <image
+          class="popup-avatar"
+          src="{{ tempAvatarUrl || defaultAvatar }}"
+        ></image>
+        <view class="avatar-edit-icon" wx:if="{{ !tempAvatarUrl }}">✎</view>
+        <view class="avatar-success-icon" wx:else>✓</view>
+      </button>
+
+      <!-- 昵称输入框 -->
+      <form bindsubmit="saveUserInfo">
+        <view class="nickname-section">
+          <text class="label">昵称</text>
+          <input
+            type="nickname"
+            name="nickname"
+            class="nickname-input"
+            placeholder="请输入昵称"
+            bindblur="onNicknameBlur"
+          />
+        </view>
+
+        <button
+          class="save-btn"
+          form-type="submit"
+        >
+          完成并登录
+        </button>
+      </form>
+    </view>
+  </root-portal>
 
   <!-- 统计数据卡片 -->
   <view class="stats-card">
@@ -50,22 +91,22 @@
       </view>
       <view class="stat-item">
         <text class="stat-label">总支出</text>
-        <text class="stat-value expense">¥{{ stats.totalExpense }}</text>
+        <text class="stat-value expense">{{ stats.totalExpense }}</text>
       </view>
       <view class="stat-item">
         <text class="stat-label">总收入</text>
-        <text class="stat-value income">¥{{ stats.totalIncome }}</text>
+        <text class="stat-value income">{{ stats.totalIncome }}</text>
       </view>
       <view class="stat-item">
         <text class="stat-label">当月支出</text>
-        <text class="stat-value">¥{{ stats.currentMonthExpense }}</text>
+        <text class="stat-value">{{ stats.currentMonthExpense }}</text>
       </view>
     </view>
 
     <view class="balance-section">
       <text class="balance-label">当前余额</text>
       <text class="balance-amount {{ balanceClass }}">
-        {{ balancePrefix }}¥{{ stats.balance }}
+        {{ balancePrefix }}{{ stats.balance }}
       </text>
     </view>
     

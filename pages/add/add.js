@@ -1,12 +1,16 @@
 // pages/add/add.js
 Page({
     data: {
+      isEdit: false,
+      editId: null,
       type: "expense",
       amount: "",
       selectedCategory: "food",
       remark: "",
+      selectedDate: "", // yyyy-mm-dd
+      displayDate: "今天",
       categories: [
-        // 支出分类 - 使用emoji
+        // ... (保持分类列表不变)
         { id: "food", name: "餐饮", emoji: "🍽️", type: "expense" },
         { id: "shopping", name: "购物", emoji: "🛍️", type: "expense" },
         { id: "daily", name: "日用", emoji: "🧴", type: "expense" },
@@ -47,15 +51,102 @@ Page({
     },
   
     onLoad: function (options) {
-      // 默认选择支出类型的第一个分类
-      this.setData({
-        selectedCategory: "food",
-      });
-      // 初始化显示的分类
+      this.checkEditMode();
+    },
+
+    onShow: function () {
+      this.checkEditMode();
+    },
+
+    checkEditMode: function () {
+      const app = getApp();
+      if (app.globalData.editingRecord) {
+        const record = app.globalData.editingRecord;
+        // 清除全局变量，防止下次进入还是编辑模式
+        app.globalData.editingRecord = null;
+
+        const display = this.data.categories.filter(
+          (item) => item.type === record.type
+        );
+
+        // 处理编辑时的日期回显
+        let sDate = "";
+        let dDate = "";
+        if (record.timestamp) {
+          const dateObj = new Date(record.timestamp);
+          sDate = this.formatFullDate(dateObj);
+          dDate = this.getRelativeDateLabel(sDate);
+        } else {
+          const now = new Date();
+          sDate = this.formatFullDate(now);
+          dDate = "今天";
+        }
+
+        this.setData({
+          isEdit: true,
+          editId: record.id,
+          type: record.type,
+          amount: record.amount.toString(),
+          selectedCategory: record.category.id,
+          remark: record.remark,
+          selectedDate: sDate,
+          displayDate: dDate,
+          displayCategories: display
+        });
+      } else if (!this.data.isEdit) {
+        // 如果不是编辑模式且之前也不是编辑模式，则初始化
+        this.resetForm();
+      }
+    },
+
+    resetForm: function () {
       const display = this.data.categories.filter(
-        (item) => item.type === this.data.type
+        (item) => item.type === "expense"
       );
-      this.setData({ displayCategories: display });
+      const now = new Date();
+      const todayStr = this.formatFullDate(now);
+      this.setData({
+        isEdit: false,
+        editId: null,
+        type: "expense",
+        amount: "",
+        selectedCategory: "food",
+        remark: "",
+        selectedDate: todayStr,
+        displayDate: "今天",
+        displayCategories: display
+      });
+    },
+
+    onDateChange: function (e) {
+      const date = e.detail.value;
+      this.setData({
+        selectedDate: date,
+        displayDate: this.getRelativeDateLabel(date)
+      });
+    },
+
+    getRelativeDateLabel: function (dateStr) {
+      const now = new Date();
+      const today = this.formatFullDate(now);
+      
+      const yesterdayObj = new Date(now);
+      yesterdayObj.setDate(now.getDate() - 1);
+      const yesterday = this.formatFullDate(yesterdayObj);
+
+      if (dateStr === today) return "今天";
+      if (dateStr === yesterday) return "昨天";
+      
+      // 其他日期显示 MM月DD日
+      const parts = dateStr.split("-");
+      return `${parseInt(parts[1])}月${parseInt(parts[2])}日`;
+    },
+
+    formatFullDate: function (date) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      return `${y}-${m < 10 ? '0' + m : m}-${d < 10 ? '0' + d : d}`;
     },
   
     switchType: function (e) {
@@ -93,7 +184,7 @@ Page({
     },
   
     saveRecord: function () {
-        const { type, amount, selectedCategory, remark } = this.data;
+        const { type, amount, selectedCategory, remark, isEdit, editId, selectedDate } = this.data;
       
         if (!amount || parseFloat(amount) <= 0) {
           wx.showToast({
@@ -108,28 +199,58 @@ Page({
           (item) => item.id === selectedCategory
         );
       
-        // 创建记录对象
-        const record = {
-          id: Date.now(),
-          type: type,
-          amount: parseFloat(amount),
-          category: {
-            id: category.id,
-            name: category.name,
-            emoji: category.emoji,
-          },
-          remark: remark,
-          date: this.formatDate(new Date()),
-          day: this.getDayOfWeek(new Date()),
-          timestamp: Date.now(),
-        };
-      
-        // 保存到全局数据
         const app = getApp();
         if (!app.globalData.records) {
           app.globalData.records = [];
         }
-        app.globalData.records.unshift(record);
+
+        // 解析选择的日期
+        const dateObj = new Date(selectedDate.replace(/-/g, '/'));
+        const dateStr = this.formatDate(dateObj);
+        const dayStr = this.getDayOfWeek(dateObj);
+        const timestamp = dateObj.getTime();
+
+        if (isEdit && editId) {
+          // 编辑模式：找到原记录并更新
+          const index = app.globalData.records.findIndex(r => r.id === editId);
+          if (index !== -1) {
+            const oldRecord = app.globalData.records[index];
+            app.globalData.records[index] = {
+              ...oldRecord,
+              type: type,
+              amount: parseFloat(amount),
+              category: {
+                id: category.id,
+                name: category.name,
+                emoji: category.emoji,
+              },
+              remark: remark,
+              date: dateStr,
+              day: dayStr,
+              timestamp: timestamp // 更新为选择日期的时间戳
+            };
+          }
+        } else {
+          // 新增模式
+          const record = {
+            id: Date.now(),
+            type: type,
+            amount: parseFloat(amount),
+            category: {
+              id: category.id,
+              name: category.name,
+              emoji: category.emoji,
+            },
+            remark: remark,
+            date: dateStr,
+            day: dayStr,
+            timestamp: timestamp,
+          };
+          app.globalData.records.unshift(record);
+          
+          // 重新按时间排序，防止补记的账单位置不对
+          app.globalData.records.sort((a, b) => b.timestamp - a.timestamp);
+        }
       
         // 保存到本地存储
         try {
@@ -137,34 +258,25 @@ Page({
         } catch (e) {
           console.error("保存记录失败:", e);
         }
+
+        // 重置表单状态，防止下次进入还是编辑
+        this.resetForm();
       
         // 显示成功提示
         wx.showToast({
-          title: "记录成功",
+          title: isEdit ? "修改成功" : "记录成功",
           icon: "success",
           duration: 1500,
           success: () => {
             setTimeout(() => {
-              console.log('保存成功，准备返回');
-              
-              // 返回到明细页面（tabbar的第一个页面）
+              // 触发数据更新事件，通知首页刷新
+              if (app.emitEvent) {
+                app.emitEvent("recordAdded", null);
+              }
+
+              // 返回到明细页面
               wx.switchTab({
-                url: '/pages/index/index',
-                success: () => {
-                  console.log('成功切换到首页');
-                  
-                  // 如果需要刷新首页数据，可以在这里触发事件
-                  const eventChannel = this.getOpenerEventChannel();
-                  if (eventChannel && eventChannel.emit) {
-                    eventChannel.emit('refreshData', { refresh: true });
-                  }
-                },
-                fail: (err) => {
-                  console.log('switchTab 失败:', err);
-                  wx.reLaunch({
-                    url: '/pages/index/index'
-                  });
-                }
+                url: '/pages/index/index'
               });
             }, 1500);
           }
@@ -172,48 +284,32 @@ Page({
     },
   
     goBack: function () {
-        console.log('点击了取消按钮');
-        
-        // 获取当前页面栈
-        const pages = getCurrentPages();
-        console.log('当前页面栈长度:', pages.length);
-        
-        // 如果是第一个页面（通过 switchTab 进入）
-        if (pages.length <= 1) {
-          console.log('当前是第一个页面，使用 switchTab 返回首页');
-          
-          // 返回到明细页面（tabbar的第一个页面）
-          wx.switchTab({
-            url: '/pages/index/index',
-            success: () => {
-              console.log('成功切换到首页');
-            },
-            fail: (err) => {
-              console.log('switchTab 失败:', err);
-              // 如果 switchTab 也失败，使用 reLaunch
-              wx.reLaunch({
-                url: '/pages/index/index'
-              });
-            }
-          });
-        } else {
-          // 如果有上一页，返回上一页
-          wx.navigateBack({
-            delta: 1,
-            success: () => {
-              console.log('成功返回上一页');
-            },
-            fail: (err) => {
-              console.log('navigateBack 失败:', err);
-              // 如果返回失败，也切换到首页
-              wx.switchTab({
-                url: '/pages/index/index'
-              });
-            }
-          });
-        }
+      console.log('点击了取消按钮');
+      // 如果是编辑模式，退出前重置状态
+      if (this.data.isEdit) {
+        this.resetForm();
+      }
+      
+      // 获取当前页面栈
+      const pages = getCurrentPages();
+      
+      // 如果是第一个页面（通过 switchTab 进入）
+      if (pages.length <= 1) {
+        wx.switchTab({
+          url: '/pages/index/index'
+        });
+      } else {
+        wx.navigateBack({
+          delta: 1,
+          fail: () => {
+            wx.switchTab({
+              url: '/pages/index/index'
+            });
+          }
+        });
+      }
     },
-  
+
     formatDate: function (date) {
       const month = date.getMonth() + 1;
       const day = date.getDate();

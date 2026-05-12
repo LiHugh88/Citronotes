@@ -8,23 +8,25 @@
 
 /* 顶部导航 */
 .header {
-  background-color: #FFDA44;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 30rpx 40rpx;
-  border-bottom: 1px solid #F0F0F0;
+  padding: 40rpx 40rpx 60rpx;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 40rpx 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(255, 107, 107, 0.2);
 }
 
 .cancel, .confirm {
   font-size: 32rpx;
-  color: #07C160;
+  color: #FFFFFF;
 }
 
 .title {
   font-size: 36rpx;
   font-weight: bold;
-  color: #000000;
+  color: #FFFFFF;
 }
 
 /* 金额输入 */
@@ -40,7 +42,9 @@
   color: #000000;
   text-align: center;
   display: inline-block;
-  width: 400rpx;
+  width: 500rpx;
+  line-height: 1.2;
+  height: 90rpx;
 }
 
 .amount-unit {
@@ -50,26 +54,57 @@
 }
 
 /* 支出/收入切换 */
+.type-tabs-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40rpx;
+  margin: 40rpx 0;
+}
+
 .type-tabs {
   display: flex;
-  margin: 40rpx;
+  flex: 1;
   border-radius: 50rpx;
   background-color: #F5F5F5;
   overflow: hidden;
+  margin-right: 30rpx;
 }
 
 .type-tab {
   flex: 1;
   text-align: center;
-  padding: 25rpx;
-  font-size: 32rpx;
+  padding: 20rpx;
+  font-size: 30rpx;
   color: #666666;
 }
 
 .type-tab.active {
-  background-color: #07C160;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
   color: #FFFFFF;
   border-radius: 50rpx;
+}
+
+/* 日期选择器 */
+.date-selector {
+  display: flex;
+  align-items: center;
+  background-color: #F5F5F5;
+  padding: 15rpx 25rpx;
+  border-radius: 40rpx;
+  min-width: 140rpx;
+  justify-content: center;
+}
+
+.calendar-icon {
+  font-size: 28rpx;
+  margin-right: 10rpx;
+}
+
+.date-text {
+  font-size: 28rpx;
+  color: #333333;
+  font-weight: 500;
 }
 
 /* 分类选择 */
@@ -118,13 +153,13 @@
 }
 
 .category-item.selected .category-name {
-  color: #07C160;
+  color: #FF6B6B;
   font-weight: bold;
 }
 
 .category-item.selected .category-icon {
-  background-color: #E8F5E9;
-  color: #07C160;
+  background-color: #FFF0F0;
+  color: #FF6B6B;
 }
 
 /* 备注输入 */

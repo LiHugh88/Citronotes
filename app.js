@@ -22,6 +22,27 @@ App({
     }
   },
 
+  // 监听事件
+  onEvent: function (name, callback) {
+    if (!this.events) this.events = {};
+    if (!this.events[name]) this.events[name] = [];
+    this.events[name].push(callback);
+  },
+
+  // 移除事件监听
+  offEvent: function (name, callback) {
+    if (this.events && this.events[name]) {
+      this.events[name] = this.events[name].filter((cb) => cb !== callback);
+    }
+  },
+
+  // 触发事件
+  emitEvent: function (name, data) {
+    if (this.events && this.events[name]) {
+      this.events[name].forEach((cb) => cb(data));
+    }
+  },
+
   saveRecords: function () {
     try {
       wx.setStorageSync("records", this.globalData.records);

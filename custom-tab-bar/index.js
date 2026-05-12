@@ -25,7 +25,7 @@ Component({
         },
         {
           pagePath: "/pages/discover/discover",
-          text: "发现",
+          text: "待优化",
           iconPath: "/images/tab/discover.png",
           selectedIconPath: "/images/tab/discover_active.png",
           center: false

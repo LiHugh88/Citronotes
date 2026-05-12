@@ -3,31 +3,35 @@
 <view class="container">
   <!-- 顶部标题 -->
   <view class="header">
-    <view class="header-top">
-      <text class="title">明细</text>
-      <view class="go-add-btn" bindtap="goToAddRecord">去记账</view>
-    </view>
-    <view class="month-selector">
-      <view class="year-controls">
-        <text class="arrow" bindtap="prevYear">‹</text>
-        <text>{{ currentYear }}年</text>
-        <text class="arrow" bindtap="nextYear">›</text>
-      </view>
-      <view class="stats">
-        <text class="income">收入 {{ totalIncome }}</text>
-        <text class="expense">支出 {{ totalExpense }}</text>
-      </view>
-      <view class="month-controls">
-        <text class="arrow" bindtap="prevMonth">‹</text>
+    <view class="header-main">
+      <!-- 左侧：年月选择 -->
+      <view class="date-picker-group">
+        <view class="year-select" bindtap="prevYear">
+          <text class="current-year">{{ currentYear }}年</text>
+        </view>
         <picker
           mode="date"
           fields="month"
           value="{{ pickerValue }}"
           bindchange="onMonthDateChange"
         >
-          <view class="month">{{ currentMonth }} ▼</view>
+          <view class="month-select">
+            <text class="current-month">{{ currentMonth }}</text>
+            <text class="arrow-down">▼</text>
+          </view>
         </picker>
-        <text class="arrow" bindtap="nextMonth">›</text>
+      </view>
+
+      <!-- 右侧：收支统计 -->
+      <view class="header-stats">
+        <view class="stat-box">
+          <text class="stat-label">收入</text>
+          <text class="stat-value income">{{ totalIncome }}</text>
+        </view>
+        <view class="stat-box">
+          <text class="stat-label">支出</text>
+          <text class="stat-value expense">{{ totalExpense }}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -51,17 +55,26 @@
         <text class="day-expense">支出：{{item.total}}</text>
       </view>
       <view class="bill-items">
-        <view class="bill-item" wx:for="{{item.items}}" wx:key="index">
-          <view class="item-left">
-            <view class="item-icon">{{item.category && item.category.emoji ? item.category.emoji : '📝'}}</view>
-            <view class="item-info">
-              <text class="item-name">{{item.category && item.category.name ? item.category.name : '未分类'}}</text>
-              <text class="item-remark" wx:if="{{item.remark}}">{{item.remark}}</text>
+        <view class="bill-item-wrapper" wx:for="{{item.items}}" wx:for-item="subItem" wx:for-index="subIndex" wx:key="timestamp">
+          <view class="bill-item" 
+                bindtap="editRecord" 
+                bindtouchstart="touchStart" 
+                bindtouchmove="touchMove" 
+                bindtouchend="touchEnd"
+                data-id="{{subItem.id}}"
+                style="transform: translateX({{subItem.x + 'rpx'}})">
+            <view class="item-left">
+              <view class="item-icon">{{subItem.category && subItem.category.emoji ? subItem.category.emoji : '📝'}}</view>
+              <view class="item-info">
+                <text class="item-name">{{subItem.category && subItem.category.name ? subItem.category.name : '未分类'}}</text>
+                <text class="item-remark" wx:if="{{subItem.remark}}">{{subItem.remark}}</text>
+              </view>
             </view>
+            <text class="item-amount {{ subItem.itemClass }}">
+              {{ subItem.sign }}{{ subItem.amountAbs }}
+            </text>
           </view>
-          <text class="item-amount {{ item.itemClass }}">
-            {{ item.sign }}{{ item.amountAbs }}
-          </text>
+          <view class="delete-btn" bindtap="confirmDelete" data-id="{{subItem.id}}">删除</view>
         </view>
       </view>
     </view>

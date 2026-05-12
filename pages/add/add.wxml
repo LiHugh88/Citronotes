@@ -3,7 +3,7 @@
   <!-- 顶部导航 -->
   <view class="header">
     <text class="cancel" bindtap="goBack">取消</text>
-    <text class="title">记一笔</text>
+    <text class="title">{{isEdit ? '修改账单' : '记一笔'}}</text>
     <text class="confirm" bindtap="saveRecord">完成</text>
   </view>
 
@@ -21,21 +21,31 @@
   </view>
 
   <!-- 支出/收入切换 -->
-  <view class="type-tabs">
-    <view 
-      class="type-tab {{type === 'expense' ? 'active' : ''}}" 
-      bindtap="switchType" 
-      data-type="expense"
-    >
-      支出
+  <view class="type-tabs-container">
+    <view class="type-tabs">
+      <view 
+        class="type-tab {{type === 'expense' ? 'active' : ''}}" 
+        bindtap="switchType" 
+        data-type="expense"
+      >
+        支出
+      </view>
+      <view 
+        class="type-tab {{type === 'income' ? 'active' : ''}}" 
+        bindtap="switchType" 
+        data-type="income"
+      >
+        收入
+      </view>
     </view>
-    <view 
-      class="type-tab {{type === 'income' ? 'active' : ''}}" 
-      bindtap="switchType" 
-      data-type="income"
-    >
-      收入
-    </view>
+    
+    <!-- 日期选择器 -->
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="date-selector">
+        <text class="calendar-icon">📅</text>
+        <text class="date-text">{{displayDate}}</text>
+      </view>
+    </picker>
   </view>
 
   <!-- 备注输入 -->

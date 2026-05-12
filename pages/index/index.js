@@ -9,6 +9,9 @@ Page({
     selectedYear: new Date().getFullYear(),
     selectedMonthNumber: new Date().getMonth() + 1,
     pickerValue: "",
+    startX: 0,
+    startY: 0,
+    isSwiping: false,
   },
 
   onLoad: function () {
@@ -22,7 +25,24 @@ Page({
       currentMonth: `${m}月`,
       pickerValue: this.composePickerValue(y, m),
     });
+
+    // 监听记账事件
+    const app = getApp();
+    this.onRecordChange = () => {
+      this.loadRecords();
+    };
+    if (app.onEvent) {
+      app.onEvent("recordAdded", this.onRecordChange);
+    }
+
     this.loadRecords();
+  },
+
+  onUnload: function () {
+    const app = getApp();
+    if (app.offEvent && this.onRecordChange) {
+      app.offEvent("recordAdded", this.onRecordChange);
+    }
   },
 
   onShow: function () {
@@ -40,7 +60,20 @@ Page({
 
   loadRecords: function () {
     const app = getApp();
-    const records = app.globalData.records || [];
+    // 只有在登录状态下才加载记录，否则返回空数组
+    const records = app.globalData.userInfo ? (app.globalData.records || []) : [];
+
+    // 兼容旧数据：确保每条记录都有唯一的id
+    let needSave = false;
+    records.forEach((record) => {
+      if (!record.id) {
+        record.id = record.timestamp ? record.timestamp + Math.floor(Math.random() * 10000) : Date.now() + Math.floor(Math.random() * 10000);
+        needSave = true;
+      }
+    });
+    if (needSave) {
+      wx.setStorageSync('records', records);
+    }
 
     // 根据选中的年和月过滤记录
     const filtered = records.filter((record) => {
@@ -96,6 +129,7 @@ Page({
       }
 
       grouped[date].items.push({
+        id: record.id,
         amount: record.amount,
         amountAbs: Math.abs(record.amount).toFixed(2),
         sign: record.type === "income" ? "+" : "-",
@@ -104,6 +138,7 @@ Page({
         category: record.category,
         remark: record.remark,
         timestamp: record.timestamp,
+        x: 0, // 初始偏移量
       });
     });
 
@@ -216,5 +251,160 @@ Page({
     wx.switchTab({
       url: "/pages/add/add",
     });
+  },
+
+  editRecord: function (e) {
+    // 如果当前有正在滑动的项，先关闭它，不进行跳转
+    if (this.data.isSwiping) return;
+
+    const id = e.currentTarget.dataset.id;
+    const app = getApp();
+    const record = app.globalData.records.find((r) => r.id === id);
+
+    if (record) {
+      // 检查该项是否处于展开状态，如果是，则点击为收起
+      const bills = this.data.bills;
+      let isExpanded = false;
+      bills.forEach(day => {
+        day.items.forEach(item => {
+          if (item.id === id && item.x < 0) {
+            isExpanded = true;
+            item.x = 0;
+          }
+        });
+      });
+
+      if (isExpanded) {
+        this.setData({ bills });
+        return;
+      }
+
+      // 将要编辑的记录存储在全局，以便 add 页面读取
+      app.globalData.editingRecord = record;
+      // 跳转到 add 页面
+      wx.switchTab({
+        url: "/pages/add/add",
+      });
+    }
+  },
+
+  // 手势开始
+  touchStart: function (e) {
+    if (e.touches.length === 1) {
+      this.setData({
+        startX: e.touches[0].clientX,
+        startY: e.touches[0].clientY,
+        isSwiping: false
+      });
+    }
+  },
+
+  // 手势移动
+  touchMove: function (e) {
+    if (e.touches.length === 1) {
+      const moveX = e.touches[0].clientX;
+      const moveY = e.touches[0].clientY;
+      const disX = this.data.startX - moveX;
+      const disY = this.data.startY - moveY;
+      
+      // 如果垂直滑动距离大于水平滑动，认为是上下滚动，不触发左滑
+      if (Math.abs(disY) > Math.abs(disX)) return;
+
+      const id = e.currentTarget.dataset.id;
+      const bills = this.data.bills;
+      const deleteBtnWidth = 140; // 与 wxss 中一致
+
+      bills.forEach(day => {
+        day.items.forEach(item => {
+          if (item.id === id) {
+            let x = -disX;
+            if (x > 0) x = 0; // 不允许右滑
+            if (x < -deleteBtnWidth) x = -deleteBtnWidth; // 最大左滑距离
+            item.x = x;
+          } else {
+            item.x = 0; // 其他项收起
+          }
+        });
+      });
+
+      this.setData({ 
+        bills,
+        isSwiping: Math.abs(disX) > 10 // 认为正在滑动
+      });
+    }
+  },
+
+  // 手势结束
+  touchEnd: function (e) {
+    const id = e.currentTarget.dataset.id;
+    const bills = this.data.bills;
+    const deleteBtnWidth = 140;
+
+    bills.forEach(day => {
+      day.items.forEach(item => {
+        if (item.id === id) {
+          if (item.x < -deleteBtnWidth / 2) {
+            item.x = -deleteBtnWidth;
+          } else {
+            item.x = 0;
+          }
+        }
+      });
+    });
+
+    this.setData({ bills });
+    
+    // 延迟重置滑动状态，确保不会立即触发点击
+    setTimeout(() => {
+      this.setData({ isSwiping: false });
+    }, 100);
+  },
+
+  onLongPressRecord: function (e) {
+    // 移除长按，改用左滑
+  },
+
+  confirmDelete: function (e) {
+    const id = e.currentTarget.dataset.id;
+    wx.showModal({
+      title: "提示",
+      content: "确定要删除这笔记录吗？",
+      confirmColor: "#FF6B6B",
+      success: (res) => {
+        if (res.confirm) {
+          this.deleteRecord(id);
+        } else {
+          // 如果取消删除，收起滑动
+          const bills = this.data.bills;
+          bills.forEach(day => {
+            day.items.forEach(item => {
+              if (item.id === id) item.x = 0;
+            });
+          });
+          this.setData({ bills });
+        }
+      },
+    });
+  },
+
+  deleteRecord: function (id) {
+    const app = getApp();
+    const index = app.globalData.records.findIndex((r) => r.id === id);
+
+    if (index !== -1) {
+      app.globalData.records.splice(index, 1);
+      // 同步到本地
+      wx.setStorageSync("records", app.globalData.records);
+      // 刷新当前页面
+      this.loadRecords();
+      // 通知其他页面
+      if (app.emitEvent) {
+        app.emitEvent("recordAdded", null);
+      }
+      wx.showToast({
+        title: "删除成功",
+        icon: "success",
+      });
+    }
   },
 });
