@@ -1,5 +1,5 @@
 {
-    "appid": "wx82a5d862adc02fbb",
+    "appid": "YOUR_WECHAT_APPID_HERE",
     "compileType": "miniprogram",
     "libVersion": "2.25.4",
     "packOptions": {
