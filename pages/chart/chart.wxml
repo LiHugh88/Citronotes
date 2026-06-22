@@ -1,5 +1,5 @@
 <!-- pages/chart/chart.wxml -->
-<view class="container">
+<view class="container {{ isDarkMode ? 'dark' : '' }}">
   <!-- 顶部选择区域 -->
   <view class="header">
     <view class="header-main">
@@ -81,7 +81,7 @@
         </view>
 
         <!-- 折线图 (月) -->
-        <view class="line-chart-container" wx:if="{{currentPeriod === 'month'}}">
+        <view class="line-chart-container" wx:if="{{currentPeriod === 'month' && !showDetailPopup}}">
           <canvas canvas-id="lineChart" class="line-canvas" style="{{canvasStyle}}" disable-scroll="true"></canvas>
         </view>
       </view>
@@ -89,9 +89,9 @@
       <!-- 排行榜 -->
       <view class="ranking" wx:if="{{ ranking.length > 0 }}">
         <text class="ranking-title">{{ typeLabel }}排行榜</text>
-        <view class="ranking-item" wx:for="{{ ranking }}" wx:key="category">
+        <view class="ranking-item" wx:for="{{ ranking }}" wx:key="category" bindtap="showCategoryDetail" data-category="{{item.category}}" data-emoji="{{item.emoji}}">
           <view class="ranking-info">
-            <text class="ranking-name">{{item.category}}</text>
+            <text class="ranking-name">{{item.emoji}} {{item.category}}</text>
             <text class="ranking-percentage">{{item.percentage}}%</text>
           </view>
           <view class="ranking-bar">
@@ -103,8 +103,40 @@
     </view>
   </view>
 
-  <!-- 跳转到记账按钮 -->
-  <view class="record-btn" bindtap="goToAddRecord">
-    <text>+</text>
+  <!-- 分类明细弹窗 -->
+  <view class="popup-mask" wx:if="{{showDetailPopup}}" bindtap="hideDetailPopup"></view>
+  <view class="popup-content" wx:if="{{showDetailPopup}}">
+    <view class="popup-header">
+      <text class="popup-title">{{detailEmoji}} {{detailCategory}}</text>
+      <text class="popup-total">合计：{{detailTotal}}</text>
+    </view>
+
+    <!-- 排序切换 -->
+    <view class="sort-tabs">
+      <view class="sort-tab {{detailSortBy === 'amount' ? 'active' : ''}}" bindtap="switchDetailSort" data-sort="amount">按金额</view>
+      <view class="sort-tab {{detailSortBy === 'time' ? 'active' : ''}}" bindtap="switchDetailSort" data-sort="time">按时间</view>
+    </view>
+
+    <!-- 明细列表 -->
+    <scroll-view class="detail-list" scroll-y="true">
+      <view class="detail-item" wx:for="{{detailRecords}}" wx:key="id">
+        <view class="detail-left">
+          <text class="detail-emoji">{{item.emoji}}</text>
+          <view class="detail-info">
+            <text class="detail-name">{{item.name}}</text>
+            <text class="detail-remark" wx:if="{{item.remark}}">{{item.remark}}</text>
+            <text class="detail-date">{{item.date}}</text>
+          </view>
+        </view>
+        <text class="detail-amount">{{item.amount}}</text>
+      </view>
+      <view class="detail-empty" wx:if="{{detailRecords.length === 0}}">
+        <text>暂无记录</text>
+      </view>
+    </scroll-view>
+
+    <view class="popup-close" bindtap="hideDetailPopup">
+      <text>关闭</text>
+    </view>
   </view>
 </view>

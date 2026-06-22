@@ -1,6 +1,6 @@
 
 <!-- pages/index/index.wxml -->
-<view class="container">
+<view class="container {{ isDarkMode ? 'dark' : '' }}">
   <!-- 顶部标题 -->
   <view class="header">
     <view class="header-main">
@@ -38,12 +38,22 @@
 
   <!-- 空状态提示 -->
   <view class="empty-state" wx:if="{{bills.length === 0}}">
-    <view class="empty-icon">📋</view>
-    <text class="empty-title">暂无记账记录</text>
-    <text class="empty-desc">快去记一笔吧～</text>
-    <view class="empty-btn" bindtap="goToAddRecord">
-      <text>去记账</text>
-    </view>
+    <block wx:if="{{!isLoggedIn}}">
+      <view class="empty-icon">🔒</view>
+      <text class="empty-title">请先登录</text>
+      <text class="empty-desc">登录后即可同步查看您的账单数据</text>
+      <view class="empty-btn" bindtap="goToMine">
+        <text>去登录</text>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="empty-icon">📋</view>
+      <text class="empty-title">暂无记账记录</text>
+      <text class="empty-desc">快去记一笔吧～</text>
+      <view class="empty-btn" bindtap="goToAddRecord">
+        <text>去记账</text>
+      </view>
+    </block>
   </view>
 
   <!-- 有数据时显示账单列表 -->

@@ -17,6 +17,15 @@ Page({
     isThisMonth: true,
     isThisYear: true,
     canvasStyle: "",
+    isPrivacyMode: false,
+    isDarkMode: false,
+    // 分类明细弹窗
+    showDetailPopup: false,
+    detailCategory: '',
+    detailEmoji: '',
+    detailRecords: [],
+    detailSortBy: 'amount', // 'amount' | 'time'
+    detailTotal: '0.00',
   },
 
   onLoad: function () {
@@ -45,6 +54,15 @@ Page({
       this.getTabBar().setData({
         selected: 1, // 图表页面索引为1
       });
+    }
+
+    // 同步设置状态
+    const app = getApp();
+    const globalSettings = app.globalData.settings || {};
+    const isPrivacy = globalSettings.privacy !== false;
+    const isDark = !!globalSettings.darkMode;
+    if (isPrivacy !== this.data.isPrivacyMode || isDark !== this.data.isDarkMode) {
+      this.setData({ isPrivacyMode: isPrivacy, isDarkMode: isDark });
     }
 
     this.calculateStats();
@@ -223,12 +241,14 @@ Page({
     // 5. 计算排行榜
     const ranking = this.calculateRanking(filteredRecords);
 
+    const isPrivacy = this.data.isPrivacyMode;
+
     this.setData({
       hasData: true,
-      totalExpense: total.toFixed(2),
-      averageExpense: average.toFixed(2),
-      chartData: chartData,
-      ranking: ranking,
+      totalExpense: isPrivacy ? '***' : total.toFixed(2),
+      averageExpense: isPrivacy ? '***' : average.toFixed(2),
+      chartData: isPrivacy ? chartData.map(d => ({ ...d, value: d.rawValue > 0 ? '***' : '' })) : chartData,
+      ranking: isPrivacy ? ranking.map(r => ({ ...r, amount: '***' })) : ranking,
     });
 
     // 月度视图绘制折线图
@@ -428,23 +448,156 @@ Page({
     const map = {};
     records.forEach((r) => {
       const name = (r.category && r.category.name) || "未分类";
-      map[name] = (map[name] || 0) + r.amount;
+      if (!map[name]) {
+        map[name] = { amount: 0, emoji: (r.category && r.category.emoji) || '📝', categoryId: (r.category && r.category.id) || '' };
+      }
+      map[name].amount += r.amount;
     });
 
-    const total = Object.values(map).reduce((a, b) => a + b, 0);
+    const total = Object.values(map).reduce((a, b) => a + b.amount, 0);
     return Object.entries(map)
-      .map(([category, amount]) => ({
+      .map(([category, data]) => ({
         category,
-        amount: amount.toFixed(2),
-        percentage: ((amount / total) * 100).toFixed(1),
+        emoji: data.emoji,
+        categoryId: data.categoryId,
+        amount: data.amount.toFixed(2),
+        rawAmount: data.amount,
+        percentage: total > 0 ? ((data.amount / total) * 100).toFixed(1) : '0.0',
       }))
-      .sort((a, b) => b.amount - a.amount)
-      .slice(0, 5);
+      .sort((a, b) => b.rawAmount - a.rawAmount);
   },
 
   goToAddRecord: function () {
     wx.switchTab({
       url: "/pages/add/add",
     });
+  },
+
+  // 点击排行榜类别，打开明细弹窗
+  showCategoryDetail: function (e) {
+    const category = e.currentTarget.dataset.category;
+    const emoji = e.currentTarget.dataset.emoji || '📝';
+    const app = getApp();
+    const records = app.globalData.userInfo ? (app.globalData.records || []) : [];
+    const { currentType, currentPeriod } = this.data;
+    const selectedDate = new Date(this.data.selectedDate);
+
+    // 筛选该类别在当前时间范围内的记录
+    const filtered = records.filter((r) => {
+      if (r.type !== currentType) return false;
+      const catName = (r.category && r.category.name) || '未分类';
+      if (catName !== category) return false;
+      if (!r.timestamp) return false;
+
+      const d = new Date(r.timestamp);
+      if (currentPeriod === 'week') {
+        return this.isSameWeek(d, selectedDate);
+      } else if (currentPeriod === 'month') {
+        return d.getFullYear() === selectedDate.getFullYear() && d.getMonth() === selectedDate.getMonth();
+      } else if (currentPeriod === 'year') {
+        return d.getFullYear() === selectedDate.getFullYear();
+      }
+      return false;
+    });
+
+    const total = filtered.reduce((sum, r) => sum + r.amount, 0);
+    const isPrivacy = this.data.isPrivacyMode;
+
+    this.setData({
+      showDetailPopup: true,
+      detailCategory: category,
+      detailEmoji: emoji,
+      detailSortBy: 'amount',
+      detailTotal: isPrivacy ? '***' : total.toFixed(2),
+      detailRecords: this.sortDetailRecords(filtered, 'amount'),
+    });
+  },
+
+  // 排序明细记录
+  sortDetailRecords: function (records, sortBy) {
+    const isPrivacy = this.data.isPrivacyMode;
+    const sorted = [...records];
+    if (sortBy === 'amount') {
+      sorted.sort((a, b) => b.amount - a.amount);
+    } else {
+      sorted.sort((a, b) => b.timestamp - a.timestamp);
+    }
+    return sorted.map((r, i) => ({
+      id: r.id || i,
+      emoji: (r.category && r.category.emoji) || '📝',
+      name: (r.category && r.category.name) || '未分类',
+      amount: isPrivacy ? '***' : r.amount.toFixed(2),
+      date: this.formatRecordDate(r.timestamp),
+      remark: r.remark || '',
+      rawAmount: r.amount,
+    }));
+  },
+
+  // 格式化日期
+  formatRecordDate: function (timestamp) {
+    const d = new Date(timestamp);
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    const h = d.getHours().toString().padStart(2, '0');
+    const min = d.getMinutes().toString().padStart(2, '0');
+    return `${m}月${day}日`;
+  },
+
+  // 切换排序方式
+  switchDetailSort: function (e) {
+    const sortBy = e.currentTarget.dataset.sort;
+    if (sortBy === this.data.detailSortBy) return;
+    const sorted = this.sortDetailRecords(
+      this.data.detailRecords.map(r => ({
+        ...r,
+        amount: parseFloat(r.amount) || r.rawAmount,
+        timestamp: 0, // 需要重新从原始数据排序
+      })),
+      sortBy
+    );
+    // 直接从原始数据重新筛选排序
+    this.reSortDetail(sortBy);
+  },
+
+  // 重新排序明细
+  reSortDetail: function (sortBy) {
+    const app = getApp();
+    const records = app.globalData.userInfo ? (app.globalData.records || []) : [];
+    const { currentType, currentPeriod, detailCategory } = this.data;
+    const selectedDate = new Date(this.data.selectedDate);
+
+    const filtered = records.filter((r) => {
+      if (r.type !== currentType) return false;
+      const catName = (r.category && r.category.name) || '未分类';
+      if (catName !== detailCategory) return false;
+      if (!r.timestamp) return false;
+
+      const d = new Date(r.timestamp);
+      if (currentPeriod === 'week') {
+        return this.isSameWeek(d, selectedDate);
+      } else if (currentPeriod === 'month') {
+        return d.getFullYear() === selectedDate.getFullYear() && d.getMonth() === selectedDate.getMonth();
+      } else if (currentPeriod === 'year') {
+        return d.getFullYear() === selectedDate.getFullYear();
+      }
+      return false;
+    });
+
+    this.setData({
+      detailSortBy: sortBy,
+      detailRecords: this.sortDetailRecords(filtered, sortBy),
+    });
+  },
+
+  // 关闭明细弹窗
+  hideDetailPopup: function () {
+	this.setData({ showDetailPopup: false }, () => {
+	  // 关闭弹窗后，如果是月视图，重新绘制折线图
+	  if (this.data.currentPeriod === 'month') {
+		setTimeout(() => {
+		  this.drawLineChart();
+		}, 100);
+	  }
+	});
   },
 });

@@ -6,6 +6,72 @@
   box-sizing: border-box;
 }
 
+/* 深色模式 */
+.add-page.dark {
+  background-color: #1a1a2e;
+}
+
+.add-page.dark .header {
+  background: linear-gradient(135deg, #2d2d44, #3d3d5c);
+}
+
+.add-page.dark .amount-section {
+  border-bottom-color: #3d3d5c;
+}
+
+.add-page.dark .amount-input {
+  color: #e0e0e0;
+}
+
+.add-page.dark .amount-unit {
+  color: #8888a0;
+}
+
+.add-page.dark .type-tabs {
+  background-color: #252538;
+}
+
+.add-page.dark .type-tab {
+  color: #8888a0;
+}
+
+.add-page.dark .date-selector {
+  background-color: #252538;
+}
+
+.add-page.dark .date-text {
+  color: #e0e0e0;
+}
+
+.add-page.dark .section-title {
+  color: #e0e0e0;
+}
+
+.add-page.dark .category-icon {
+  background-color: #252538;
+}
+
+.add-page.dark .category-name {
+  color: #8888a0;
+}
+
+.add-page.dark .category-item.selected .category-name {
+  color: #FF8E8E;
+}
+
+.add-page.dark .category-item.selected .category-icon {
+  background-color: #2d1f1f;
+}
+
+.add-page.dark .remark-section {
+  border-top-color: #3d3d5c;
+}
+
+.add-page.dark .remark-input {
+  background-color: #252538;
+  color: #e0e0e0;
+}
+
 /* 顶部导航 */
 .header {
   background: linear-gradient(135deg, #FF6B6B, #FF8E8E);

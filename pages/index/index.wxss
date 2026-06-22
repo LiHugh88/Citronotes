@@ -4,6 +4,68 @@
   min-height: 100vh;
 }
 
+/* 深色模式 */
+.container.dark {
+  background-color: #1a1a2e;
+}
+
+.container.dark .header {
+  background: linear-gradient(135deg, #2d2d44, #3d3d5c);
+}
+
+.container.dark .empty-icon {
+  background-color: #2d2d44;
+  color: #8888a0;
+}
+
+.container.dark .empty-title {
+  color: #e0e0e0;
+}
+
+.container.dark .empty-desc {
+  color: #8888a0;
+}
+
+.container.dark .date {
+  color: #e0e0e0;
+}
+
+.container.dark .day {
+  color: #8888a0;
+}
+
+.container.dark .bill-items {
+  background: #252538;
+}
+
+.container.dark .bill-item {
+  background: #252538;
+}
+
+.container.dark .bill-item-wrapper {
+  border-bottom-color: #3d3d5c;
+}
+
+.container.dark .item-name {
+  color: #e0e0e0;
+}
+
+.container.dark .item-remark {
+  color: #8888a0;
+}
+
+.container.dark .item-amount {
+  color: #e0e0e0;
+}
+
+.container.dark .item-icon {
+  background-color: #2d2d44;
+}
+
+.container.dark .day-expense {
+  color: #FF8E8E;
+}
+
 /* 顶部标题区域 */
 .header {
   background: linear-gradient(135deg, #FF6B6B, #FF8E8E);

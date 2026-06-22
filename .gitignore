@@ -1,0 +1,17 @@
+# 微信开发者工具生成
+project.private.config.json
+
+# 缓存文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# IDE 配置
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# 其他
+node_modules/
+dist/

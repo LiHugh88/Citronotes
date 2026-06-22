@@ -48,13 +48,38 @@ Page({
       ],
       // 根据当前 type 过滤后的分类显示列表
       displayCategories: [],
+      isDarkMode: false,
     },
   
     onLoad: function (options) {
+      this.loadCustomCategories();
       this.checkEditMode();
     },
 
+    loadCustomCategories: function () {
+      try {
+        const stored = wx.getStorageSync('customCategories');
+        if (stored && stored.length > 0) {
+          const currentCategories = this.data.categories;
+          // 过滤掉已有的自定义分类，避免重复
+          const baseCategories = currentCategories.filter(c => !c.id.startsWith('custom_'));
+          this.setData({
+            categories: [...baseCategories, ...stored]
+          });
+        }
+      } catch (e) {}
+    },
+
     onShow: function () {
+      // 同步深色模式状态
+      const app = getApp();
+      const globalSettings = app.globalData.settings || {};
+      const isDark = !!globalSettings.darkMode;
+      if (isDark !== this.data.isDarkMode) {
+        this.setData({ isDarkMode: isDark });
+      }
+
+      this.loadCustomCategories();
       this.checkEditMode();
     },
 

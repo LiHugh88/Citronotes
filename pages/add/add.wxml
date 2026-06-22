@@ -1,5 +1,5 @@
 <!-- pages/add/add.wxml -->
-<view class="add-page">
+<view class="add-page {{ isDarkMode ? 'dark' : '' }}">
   <!-- 顶部导航 -->
   <view class="header">
     <text class="cancel" bindtap="goBack">取消</text>

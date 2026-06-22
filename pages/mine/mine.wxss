@@ -3,6 +3,83 @@
     min-height: 100vh;
     background-color: #f5f5f5;
     padding-bottom: 120rpx;
+    transition: background-color 0.3s ease;
+  }
+
+  /* 深色模式 */
+  .mine-page.dark {
+    background-color: #1a1a2e;
+  }
+
+  .mine-page.dark .user-section {
+    background: linear-gradient(135deg, #2d2d44, #3d3d5c);
+  }
+
+  .mine-page.dark .stats-card,
+  .mine-page.dark .functions-section,
+  .mine-page.dark .settings-section,
+  .mine-page.dark .danger-section {
+    background-color: #252538;
+    box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.3);
+  }
+
+  .mine-page.dark .stats-title,
+  .mine-page.dark .section-title,
+  .mine-page.dark .stat-value,
+  .mine-page.dark .balance-amount,
+  .mine-page.dark .function-name,
+  .mine-page.dark .setting-name,
+  .mine-page.dark .user-name {
+    color: #e0e0e0;
+  }
+
+  .mine-page.dark .stats-date,
+  .mine-page.dark .stat-label,
+  .mine-page.dark .balance-label,
+  .mine-page.dark .user-welcome,
+  .mine-page.dark .action-text,
+  .mine-page.dark .version-text,
+  .mine-page.dark .copyright,
+  .mine-page.dark .danger-tip {
+    color: #8888a0;
+  }
+
+  .mine-page.dark .action-btn {
+    background: #2d2d44;
+  }
+
+  .mine-page.dark .action-btn:active {
+    background: #3d3d5c;
+  }
+
+  .mine-page.dark .setting-item {
+    border-bottom-color: #3d3d5c;
+  }
+
+  .mine-page.dark .stats-header,
+  .mine-page.dark .balance-section {
+    border-color: #3d3d5c;
+  }
+
+  .mine-page.dark .danger-btn {
+    background: #2d1f1f;
+    border-color: #ff4444;
+  }
+
+  .mine-page.dark .avatar-placeholder {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .mine-page.dark .budget-section {
+    border-top-color: #3d3d5c;
+  }
+
+  .mine-page.dark .budget-value {
+    color: #e0e0e0;
+  }
+
+  .mine-page.dark .budget-bar-bg {
+    background-color: #3d3d5c;
   }
   
   /* 用户信息区域 */
@@ -277,6 +354,55 @@
     color: #FF8E8E;
   }
   
+  .budget-section {
+    padding: 30rpx 0;
+    border-top: 2rpx solid #F0F0F0;
+    margin-bottom: 20rpx;
+  }
+
+  .budget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16rpx;
+  }
+
+  .budget-label {
+    font-size: 26rpx;
+    color: #999999;
+  }
+
+  .budget-value {
+    font-size: 26rpx;
+    color: #333333;
+    font-weight: 500;
+  }
+
+  .budget-bar-bg {
+    height: 16rpx;
+    background-color: #E8E8E8;
+    border-radius: 8rpx;
+    overflow: hidden;
+  }
+
+  .budget-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B6B, #FF8E8E);
+    border-radius: 8rpx;
+    transition: width 0.6s ease;
+  }
+
+  .budget-bar-fill.over {
+    background: linear-gradient(90deg, #FF4444, #FF6666);
+  }
+
+  .budget-tip {
+    display: block;
+    font-size: 22rpx;
+    color: #FF4444;
+    margin-top: 10rpx;
+  }
+
   .balance-section {
     text-align: center;
     padding: 30rpx 0;
@@ -464,7 +590,8 @@
   /* 版本信息 */
   .version-info {
     text-align: center;
-    padding: 40rpx 0;
+    padding-top: 30rpx;
+	padding-bottom: 120rpx;
   }
   
   .version-text {

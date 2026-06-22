@@ -1,5 +1,5 @@
 <!-- pages/discover/discover.wxml -->
-<view class="container">
+<view class="container {{ isDarkMode ? 'dark' : '' }}">
   <!-- 顶部 -->
   <view class="header">
     <text class="header-title">功能介绍</text>

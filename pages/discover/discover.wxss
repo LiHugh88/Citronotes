@@ -6,6 +6,48 @@
   box-sizing: border-box;
 }
 
+/* 深色模式 */
+.container.dark {
+  background-color: #1a1a2e;
+}
+
+.container.dark .header {
+  background: linear-gradient(135deg, #2d2d44, #3d3d5c);
+}
+
+.container.dark .feature-card {
+  background-color: #252538;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.3);
+}
+
+.container.dark .feature-header {
+  border-bottom-color: #3d3d5c;
+}
+
+.container.dark .feature-icon {
+  background-color: #2d2d44;
+}
+
+.container.dark .feature-title {
+  color: #e0e0e0;
+}
+
+.container.dark .feature-desc {
+  color: #8888a0;
+}
+
+.container.dark .tip-item {
+  border-bottom-color: #3d3d5c;
+}
+
+.container.dark .tip-text {
+  color: #aaaaaa;
+}
+
+.container.dark .footer-text {
+  color: #666688;
+}
+
 /* 顶部 */
 .header {
   background: linear-gradient(135deg, #FF6B6B, #FF8E8E);

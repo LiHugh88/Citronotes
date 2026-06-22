@@ -12,6 +12,9 @@ Page({
     startX: 0,
     startY: 0,
     isSwiping: false,
+    isPrivacyMode: false,
+    isDarkMode: false,
+    isLoggedIn: false,
   },
 
   onLoad: function () {
@@ -35,7 +38,7 @@ Page({
       app.onEvent("recordAdded", this.onRecordChange);
     }
 
-    this.loadRecords();
+    this.checkLoginStatus();
   },
 
   onUnload: function () {
@@ -55,13 +58,75 @@ Page({
       });
     }
 
-    this.loadRecords();
+    // 同步设置状态
+    const app = getApp();
+    const globalSettings = app.globalData.settings || {};
+    const isPrivacy = globalSettings.privacy !== false;
+    const isDark = !!globalSettings.darkMode;
+    if (isPrivacy !== this.data.isPrivacyMode || isDark !== this.data.isDarkMode) {
+      this.setData({ isPrivacyMode: isPrivacy, isDarkMode: isDark });
+    }
+
+    this.checkLoginStatus();
+  },
+
+  checkLoginStatus: function () {
+    const app = getApp();
+    // 先从全局或本地读取登录信息
+    let userInfo = app.globalData.userInfo;
+    if (!userInfo) {
+      try {
+        userInfo = wx.getStorageSync('userInfo');
+      } catch (e) {}
+    }
+
+    if (!userInfo) {
+      // 未登录：清空数据，显示登录提示
+      this.setData({
+        isLoggedIn: false,
+        bills: [],
+        totalExpense: '0.00',
+        totalIncome: '0.00',
+      });
+      return;
+    }
+
+    // 有登录信息，检查 session 是否有效
+    wx.checkSession({
+      success: () => {
+        // session 有效，恢复登录状态并加载数据
+        app.globalData.userInfo = userInfo;
+        this.setData({ isLoggedIn: true });
+        this.loadRecords();
+      },
+      fail: () => {
+        // session 过期，视为未登录
+        this.setData({
+          isLoggedIn: false,
+          bills: [],
+          totalExpense: '0.00',
+          totalIncome: '0.00',
+        });
+      },
+    });
   },
 
   loadRecords: function () {
+    // 未登录状态下不加载数据
+    if (!this.data.isLoggedIn) return;
+
     const app = getApp();
-    // 只有在登录状态下才加载记录，否则返回空数组
-    const records = app.globalData.userInfo ? (app.globalData.records || []) : [];
+    // 优先从全局数据读取，若为空则尝试从本地存储兜底
+    let records = app.globalData.records || [];
+    if (records.length === 0) {
+      try {
+        const stored = wx.getStorageSync('records');
+        if (stored && stored.length > 0) {
+          records = stored;
+          app.globalData.records = stored;
+        }
+      } catch (e) {}
+    }
 
     // 兼容旧数据：确保每条记录都有唯一的id
     let needSave = false;
@@ -103,16 +168,17 @@ Page({
       }
     });
 
-    const bills = this.formatBills(filtered);
+    const isPrivacy = this.data.isPrivacyMode;
+    const bills = this.formatBills(filtered, isPrivacy);
 
     this.setData({
       bills: bills,
-      totalExpense: totalExpense.toFixed(2),
-      totalIncome: totalIncome.toFixed(2),
+      totalExpense: isPrivacy ? '***' : totalExpense.toFixed(2),
+      totalIncome: isPrivacy ? '***' : totalIncome.toFixed(2),
     });
   },
 
-  formatBills: function (records) {
+  formatBills: function (records, isPrivacy) {
     if (!records || records.length === 0) {
       return [];
     }
@@ -131,7 +197,7 @@ Page({
       grouped[date].items.push({
         id: record.id,
         amount: record.amount,
-        amountAbs: Math.abs(record.amount).toFixed(2),
+        amountAbs: isPrivacy ? '***' : Math.abs(record.amount).toFixed(2),
         sign: record.type === "income" ? "+" : "-",
         itemClass: record.type === "income" ? "income-amount" : "",
         type: record.type,
@@ -145,7 +211,7 @@ Page({
     return Object.values(grouped)
       .map((group) => ({
         ...group,
-        total: group.items
+        total: isPrivacy ? '***' : group.items
           .reduce(
             (sum, item) => sum + (item.type === "expense" ? item.amount : 0),
             0,
@@ -250,6 +316,12 @@ Page({
     // 跳转到记账页的添加页面
     wx.switchTab({
       url: "/pages/add/add",
+    });
+  },
+
+  goToMine: function () {
+    wx.switchTab({
+      url: "/pages/mine/mine",
     });
   },
 

@@ -1,5 +1,5 @@
 <!-- pages/mine/mine.wxml -->
-<view class="mine-page">
+<view class="mine-page {{ isDarkMode ? 'dark' : '' }}">
   <!-- 用户信息区域 -->
   <view class="user-section">
     <!-- 未登录状态：展示登录按钮 -->
@@ -103,13 +103,25 @@
       </view>
     </view>
 
+    <!-- 预算进度 -->
+    <view class="budget-section">
+      <view class="budget-header">
+        <text class="budget-label">本月预算</text>
+        <text class="budget-value">{{ stats.currentMonthExpense }} / {{ stats.budget }}</text>
+      </view>
+      <view class="budget-bar-bg">
+        <view class="budget-bar-fill {{ stats.isOverBudget ? 'over' : '' }}" style="width: {{ stats.budgetPercent }}%"></view>
+      </view>
+      <text class="budget-tip" wx:if="{{ stats.isOverBudget }}">⚠️ 已超支</text>
+    </view>
+
     <view class="balance-section">
       <text class="balance-label">当前余额</text>
       <text class="balance-amount {{ balanceClass }}">
         {{ balancePrefix }}{{ stats.balance }}
       </text>
     </view>
-    
+
     <view class="stats-actions">
       <view class="action-btn" bindtap="viewAllRecords">
         <text class="action-icon">📋</text>

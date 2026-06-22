@@ -35,13 +35,16 @@ Page({
         { id: 'about', name: '关于我们', icon: 'ℹ️', color: '#DDA0DD' }
       ],
       
-      // 设置选项
+      // 设置选项（初始值，onLoad 时从全局同步）
       settings: [
         { id: 'notification', name: '记账提醒', icon: '🔔', enabled: true },
         { id: 'darkMode', name: '深色模式', icon: '🌙', enabled: false },
         { id: 'privacy', name: '隐私设置', icon: '🔒', enabled: true }
       ],
-      
+      isDarkMode: false,
+      isPrivacyMode: true,
+      isLoggedIn: false,
+
       currentMonth: '12月'
     },
   
@@ -55,15 +58,15 @@ Page({
       
       // 加载用户信息
       this.loadUserInfo();
-      
-      // 加载统计数据
-      this.loadStats();
-      
-      // 设置当前月份
-    this.setCurrentMonth();
 
-    // 初始检查会话状态
-    this.checkSession();
+      // 检查登录状态并加载数据
+      this.checkLoginStatus();
+
+      // 设置当前月份
+      this.setCurrentMonth();
+
+      // 同步全局设置到页面
+      this.syncSettings();
   },
 
   onShow: function () {
@@ -76,14 +79,14 @@ Page({
       });
     }
 
-    // 刷新统计数据
-    this.loadStats();
+    // 检查登录状态并刷新数据
+    this.checkLoginStatus();
+
+    // 同步设置状态
+    this.syncSettings();
 
     // 设置事件监听
     this.setupEventListeners();
-
-    // 返回页面时再检查一次会话状态
-    this.checkSession();
   },
   
     onHide: function () {
@@ -186,6 +189,65 @@ Page({
     });
   },
 
+  // 检查登录状态并决定加载或清空数据
+  checkLoginStatus: function () {
+    const app = getApp();
+    // 先从全局或本地读取登录信息
+    let userInfo = app.globalData.userInfo;
+    if (!userInfo) {
+      try {
+        userInfo = wx.getStorageSync('userInfo');
+      } catch (e) {}
+    }
+
+    if (!userInfo) {
+      // 未登录：清空统计数据
+      this.setData({
+        isLoggedIn: false,
+        stats: {
+          totalRecords: 0,
+          totalExpense: '0.00',
+          totalIncome: '0.00',
+          currentMonthExpense: '0.00',
+          balance: '0.00',
+        },
+        balanceClass: 'positive',
+        balancePrefix: '+',
+      });
+      return;
+    }
+
+    // 有登录信息，检查 session 是否有效
+    wx.checkSession({
+      success: () => {
+        app.globalData.userInfo = userInfo;
+        this.setData({ isLoggedIn: true, sessionValid: true, sessionLabel: '有效' });
+        this.loadStats();
+      },
+      fail: () => {
+        // session 过期，视为未登录
+        this.setData({
+          isLoggedIn: false,
+          sessionValid: false,
+          sessionLabel: '需刷新',
+          stats: {
+            totalRecords: 0,
+            totalExpense: '0.00',
+            totalIncome: '0.00',
+            currentMonthExpense: '0.00',
+            balance: '0.00',
+          },
+          balanceClass: 'positive',
+          balancePrefix: '+',
+        });
+        // 如果已登录用户信息存在，静默刷新登录 code
+        if (this.data.hasUserInfo) {
+          this.refreshLoginCode();
+        }
+      },
+    });
+  },
+
   // 刷新登录code
   refreshLoginCode: function () {
     wx.login({
@@ -218,6 +280,9 @@ Page({
   
     // 加载统计数据
     loadStats: function() {
+      // 未登录状态下不加载数据
+      if (!this.data.isLoggedIn) return;
+
       const app = getApp();
       const records = app.globalData.records || [];
       
@@ -244,17 +309,26 @@ Page({
       });
       
     const balance = totalIncome - totalExpense;
+    const isPrivacy = this.data.isPrivacyMode;
+
+    // 读取预算
+    const budget = app.globalData.budget || 600;
+    const budgetPercent = budget > 0 ? Math.min((currentMonthExpense / budget) * 100, 100) : 0;
+    const isOverBudget = currentMonthExpense > budget;
 
     this.setData({
       stats: {
         totalRecords: records.length,
-        totalExpense: totalExpense.toFixed(2),
-        totalIncome: totalIncome.toFixed(2),
-        currentMonthExpense: currentMonthExpense.toFixed(2),
-        balance: balance.toFixed(2),
+        totalExpense: isPrivacy ? '***' : totalExpense.toFixed(2),
+        totalIncome: isPrivacy ? '***' : totalIncome.toFixed(2),
+        currentMonthExpense: isPrivacy ? '***' : currentMonthExpense.toFixed(2),
+        balance: isPrivacy ? '***' : balance.toFixed(2),
+        budget: isPrivacy ? '***' : budget.toFixed(0),
+        budgetPercent: budgetPercent,
+        isOverBudget: isOverBudget,
       },
       balanceClass: balance >= 0 ? "positive" : "negative",
-      balancePrefix: balance >= 0 ? "+" : "",
+      balancePrefix: (isPrivacy || balance >= 0) ? "+" : "",
     });
   },
 
@@ -343,6 +417,7 @@ Page({
     this.setData({
       userInfo: userInfo,
       hasUserInfo: true,
+      isLoggedIn: true,
       showLoginPopup: false,
     });
 
@@ -375,10 +450,20 @@ Page({
           this.setData({
             userInfo: null,
             hasUserInfo: false,
+            isLoggedIn: false,
             sessionValid: false,
             sessionLabel: "需刷新",
             authCode: "",
             loginTime: 0,
+            stats: {
+              totalRecords: 0,
+              totalExpense: '0.00',
+              totalIncome: '0.00',
+              currentMonthExpense: '0.00',
+              balance: '0.00',
+            },
+            balanceClass: 'positive',
+            balancePrefix: '+',
           });
 
           try {
@@ -388,9 +473,6 @@ Page({
           } catch (e) {
             console.log("清除信息失败:", e);
           }
-
-          // 刷新当前页面的统计数据（会显示为0）
-          this.loadStats();
 
           // 触发数据更新事件，通知其他页面隐藏数据
           if (app.emitEvent) {
@@ -458,7 +540,7 @@ Page({
       
       wx.showModal({
         title: '修改月度预算',
-        content: '请输入新的预算金额',
+        content: '',
         editable: true,
         placeholderText: currentBudget.toString(),
         success: (res) => {
@@ -467,19 +549,22 @@ Page({
             if (!isNaN(newBudget) && newBudget > 0) {
               // 更新全局数据
               app.globalData.budget = newBudget;
-              
+
               // 保存到本地存储
               try {
                 wx.setStorageSync('budget', newBudget);
               } catch (e) {
                 console.log('保存预算失败', e);
               }
-              
+
               // 触发预算更新事件
               if (app.emitEvent) {
                 app.emitEvent('budgetUpdated', newBudget);
               }
-              
+
+              // 刷新预算进度显示
+              this.loadStats();
+
               wx.showToast({
                 title: '预算已更新',
                 icon: 'success'
@@ -582,7 +667,7 @@ Page({
     giveFeedback: function() {
       wx.showModal({
         title: '意见反馈',
-        content: '请将您的意见和建议发送到邮箱：feedback@example.com',
+        content: '请将您的意见和建议发送到邮箱：lzzs_xpyx@163.com',
         confirmText: '复制邮箱',
         success: (res) => {
           if (res.confirm) {
@@ -600,23 +685,58 @@ Page({
       });
     },
   
+    // 同步全局设置到页面
+    syncSettings: function() {
+      const app = getApp();
+      const globalSettings = app.globalData.settings || {};
+      const settings = this.data.settings.map(s => ({
+        ...s,
+        enabled: globalSettings[s.id] !== undefined ? globalSettings[s.id] : s.enabled
+      }));
+      this.setData({
+        settings,
+        isDarkMode: globalSettings.darkMode || false,
+        isPrivacyMode: globalSettings.privacy !== false,
+      });
+    },
+
+    // 根据隐私模式格式化金额
+    formatPrivacyAmount: function(amount) {
+      if (this.data.isPrivacyMode) {
+        return '***';
+      }
+      return amount;
+    },
+
     // 切换设置选项
     toggleSetting: function(e) {
       const id = e.currentTarget.dataset.id;
       const index = e.currentTarget.dataset.index;
-      
+
       const settings = [...this.data.settings];
       settings[index].enabled = !settings[index].enabled;
-      
+
       this.setData({ settings });
-      
-      // 保存设置
-      try {
-        wx.setStorageSync('settings', settings);
-      } catch (e) {
-        console.log('保存设置失败:', e);
+
+      // 同步到全局
+      const app = getApp();
+      app.globalData.settings[id] = settings[index].enabled;
+      app.saveSettings();
+
+      // 执行对应功能的切换
+      switch(id) {
+        case 'notification':
+          // 记账提醒：无需额外操作，app.onShow 会自动检查
+          break;
+        case 'darkMode':
+          this.setData({ isDarkMode: settings[index].enabled });
+          break;
+        case 'privacy':
+          this.setData({ isPrivacyMode: settings[index].enabled });
+          this.loadStats(); // 刷新统计数据以应用隐私模式
+          break;
       }
-      
+
       const action = settings[index].enabled ? '开启' : '关闭';
       wx.showToast({
         title: `${action}成功`,

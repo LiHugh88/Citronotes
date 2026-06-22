@@ -4,7 +4,9 @@
       "pages/chart/chart",
       "pages/add/add",
       "pages/discover/discover",
-      "pages/mine/mine"
+      "pages/mine/mine",
+      "pages/category/category",
+      "pages/about/about"
     ],
     "window": {
       "backgroundTextStyle": "light",

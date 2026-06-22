@@ -20,12 +20,12 @@ Component({
           pagePath: "/pages/add/add",
           text: "记账",
           iconPath: "/images/tab/record.png",
-          selectedIconPath: "/images/tab/_active.png",
+          selectedIconPath: "/images/tab/record_active.png",
           center: true
         },
         {
           pagePath: "/pages/discover/discover",
-          text: "待优化",
+          text: "功能板块",
           iconPath: "/images/tab/discover.png",
           selectedIconPath: "/images/tab/discover_active.png",
           center: false
